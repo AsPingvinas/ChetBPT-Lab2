@@ -1,0 +1,21 @@
+# Model weights (large; downloaded at runtime)
+models/*.gguf
+
+# Local configuration / secrets
+.env
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

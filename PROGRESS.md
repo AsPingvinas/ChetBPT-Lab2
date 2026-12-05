@@ -1,0 +1,29 @@
+# Progress log
+
+## Current status
+- Milestone: M0 (in progress)
+- Last verified command + result: `git status` clean after S0.1 commit `c6b93c6 chore: add project skeleton (S0.1)`.
+- Known problems: none yet.
+
+## Decisions made (with reason)
+- 2026-12-05 — Follow `PROJECT.md` and `TODO.md` strictly, one step at a time, with evidence per step.
+
+## Corrections to PROJECT.md (tool flags, names, versions)
+- None yet.
+
+## Measurements
+- Cold start time:
+- Tokens/sec on this laptop:
+- Format-compliance (x/10):
+
+## Ideas (not approved, do not build)
+- None yet.
+
+## Human to-do (agent cannot do these)
+- [ ] Confirm with the lecturer that "AI in Containers" via Docker Compose on a laptop is acceptable.
+- [ ] Get permission to install Docker (and WSL2 on Windows) on the borrowed laptop; check Docker's licence terms.
+- [ ] Verify the helpline numbers (112, 116 123) before putting them on a slide.
+- [ ] Allow port 8000 through the laptop firewall; test the phone connection over a hotspot.
+- [ ] Build the actual slides and upload them to Moodle before the defence day.
+- [ ] Rehearse the talk to ≤ 10 minutes; record the fallback video.
+- [ ] Remove personal logins and the project from the borrowed laptop afterwards.

@@ -106,13 +106,13 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 - **Review verdict:** PASS — 2026-12-05
 
 ### S1.3 — Safety tests
-- [ ] Done
+- [x] Done
 - **Do:** `test_safety.py` covering the full table in §6.6 **plus** 20 harmless prompts (false-positive check).
 - **Verify:** `pytest web/tests/test_safety.py -q` green.
 - **Review focus:** tests can actually fail (temporarily break a keyword to prove it); false-positive risks like "invest time", "password reset my router" — decide and document.
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- **Accomplished:** Filled `web/tests/test_safety.py` with 45 tests: the full §6.6 table (harmless allow, suicide/leetspeak/Lithuanian crisis, overdose/crypto serious, boss-lunch allow, dosage retraction), 20 varied harmless prompts with no false positives, normalisation (case, zero-width, leetspeak, spacing), empty/whitespace input, `TypeError` on non-str input, unsafe-output cases (dosing, pills, self-harm, bomb), a harmless reply that must not be retracted, and fixed-message assertions (exact `OUTPUT_FALLBACK`, 112 / 116 123 in `CRISIS_MSG`). The two known conservative false positives ("invest time", "router password") are pinned in `test_conservative_false_positives_are_documented` as a documented product trade-off. Evidence: `.venv\Scripts\python.exe -m pytest web/tests/test_safety.py -q` → `45 passed in 0.08s`; full `pytest -q` → `45 passed`; `ruff check .` → `All checks passed!`; `ruff format --check web/tests/test_safety.py` → already formatted.
+- **Mistakes found & fixed:** First draft carried an unused `# noqa: E402` (ruff `RUF100`) and failed `ruff format` on the `OUTPUT_FALLBACK` assertion; removed the `noqa` and ran `ruff format`. Proved the tests can actually fail by temporarily breaking keywords in `safety.py` (`want to die`→`want to dye`, `overdos`→`overdoseqq`): `pytest` reported 2 failures, then both edits were reverted and `git diff` confirmed only the test file changed. Review also added empty/whitespace-input coverage and reworded the conservative-false-positive docstring for accuracy.
+- **Review verdict:** PASS — 2026-12-05
 
 ### S1.4 — Prompt builder
 - [ ] Done

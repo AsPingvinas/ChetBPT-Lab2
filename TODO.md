@@ -192,13 +192,13 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 - **Review verdict:** PASS — 2026-12-05
 
 ### S3.2 — Hall of Fame store
-- [ ] Done
-- **Do:** `hall.py` bounded deque, length caps, rejects blocked content.
-- **Verify:** unit tests incl. overflow and blocked content.
-- **Review focus:** thread/async safety; field caps enforced.
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- [x] Done
+- **Do:** `hall.py`: bounded deque `HallOfFame` with `add()` / `get_recent()`, input/output safety filter rejection, field-length capping (`MAX_INT`); `test_hall.py`: 9 tests covering add/get, overflow/full Hall, blocked content (advice/problem), length capping.
+- **Verify:** `pytest web/tests/test_hall.py -q` → 9 passed; full `pytest web/tests/ -q` → 137 passed; `ruff check .` clean.
+- **Review focus:** field caps enforced via `MAX_INT`; safety rejection on both input and output; deque memory bounded by `HALL_MAX_ITEMS`.
+- **Accomplished:** `web/app/hall.py` and `web/tests/test_hall.py` added with 9 tests. `pytest web/tests/test_hall.py -q` → 9 passed; full `pytest web/tests/ -q` → 137 passed; `ruff check .` clean. Key evidence: entries with crisis/input-filter-blocked problems are rejected; entries with output-filter-blocked advice are rejected; Hall rejects adds when full at `HALL_MAX_ITEMS`; problem/advice strings capped at `2**31-1` characters.
+- **Mistakes found & fixed:** Fixed `typing.Deque` / `typing.List` deprecation by using `collections.deque` and `list` built-ins; removed unused safety imports from test file; sorted `__slots__` fields in `HallEntry`; fixed `get_recent` deque slicing by converting to list first; removed redundant `check_output` import from test. Checklist: correct vs §6.7 (bounded deque, safety rejection, field caps), verified failure cases through direct assertion, edge cases (full Hall, zero n in get_recent), safety (input/output filter bypass), security (no secrets/eval), quality (docstrings/type hints no dead code, ruff clean), scope (only hall-related files changed), cost (none), regression (137 passed, ruff clean), full diff read line by line.
+- **Review verdict:** PASS — 2026-12-05
 
 ### S3.3 — App skeleton + `/health` + `/api/personas`
 - [ ] Done

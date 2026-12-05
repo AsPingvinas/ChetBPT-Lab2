@@ -78,8 +78,8 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 - **Verify:** `pytest -q` runs (0 tests is fine); `ruff check .` runs.
 - **Review focus:** no secrets; `.gitignore` really excludes a dummy `models/x.gguf`.
 - **Accomplished:** Filled the six housekeeping files: `.gitignore` (ignores `models/*.gguf`, `.env`, `.venv/`, `__pycache__/`, caches), `.env.example` (all 10 vars from §6.1), `README.md` stub (status, requirements, quick-start preview, credits), `PROGRESS.md` (template §14.2), `web/requirements.txt` (fastapi, httpx, uvicorn[standard]) and `web/requirements-dev.txt` (`-r requirements.txt`, pytest, pytest-asyncio, ruff). Created `.venv` with Python 3.13 and installed both requirements files. Evidence: `python -m pytest -q` → `no tests ran in 0.04s` (exit 5 is expected with 0 tests; suite runs); `ruff check .` → `All checks passed!`; dummy `models/x.gguf` matched `.gitignore:2:models/*.gguf` and did not appear in `git status`.
-- **Mistakes found & fixed:** none found — checked: all S0.2 files present and correct, `.env.example` matches §6.1 exactly, no secrets, `.gitignore` verified with a dummy GGUF, `ruff`/`pytest` both run, and the diff was read line by line.
-- **Review verdict:** PASS — 2026-12-05
+- **Mistakes found & fixed:** Review found that the host has Python 3.13 and 3.14, not the specified Python 3.12; the local venv uses 3.13. Recorded this as an environment limitation without changing the project's Python 3.12 decision. Checked all S0.2 files, `.env.example` against §6.1, absence of secrets, `.gitignore` with a dummy GGUF, and read the complete diff.
+- **Review verdict:** PASS — 2026-12-05 (housekeeping verified; Python 3.12 not installed on this host)
 
 🚧 **M0 gate** — run Milestone Review Checklist. _Verdict: …_
 

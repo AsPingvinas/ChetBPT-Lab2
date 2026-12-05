@@ -2,11 +2,12 @@
 
 ## Current status
 - Milestone: M0 (in progress)
-- Last verified command + result: `git status` clean after S0.1 commit `c6b93c6 chore: add project skeleton (S0.1)`.
-- Known problems: none yet.
+- Last verified command + result: `.venv\Scripts\python.exe -m pytest -q` → no tests collected (exit 5; no tests exist yet); `.venv\Scripts\ruff.exe check .` → all checks passed; `git check-ignore -v models/x.gguf` matched `.gitignore:2`.
+- Known problems: Python 3.12 (the specified app runtime) is not installed on this host; the S0.2 development venv uses available Python 3.13. Python 3.12 compatibility remains [VERIFY].
 
 ## Decisions made (with reason)
 - 2026-12-05 — Follow `PROJECT.md` and `TODO.md` strictly, one step at a time, with evidence per step.
+- 2026-12-05 — Used the available Python 3.13 only for the local development venv because Python 3.12 is not installed; the specified Python 3.12 runtime decision is unchanged.
 
 ## Corrections to PROJECT.md (tool flags, names, versions)
 - None yet.

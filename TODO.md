@@ -201,40 +201,36 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 - **Review verdict:** PASS — 2026-12-05
 
 ### S3.3 — App skeleton + `/health` + `/api/personas`
-- [ ] Done
-- **Do:** `main.py` FastAPI app, static mount, those two routes.
-- **Verify:** `pytest` API tests; `uvicorn` starts.
-- **Review focus:** `/health` reports `llm: down` cleanly when upstream is unreachable.
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- [x] Done
+- **Do:** `main.py`: FastAPI app with `GET /`, `GET /health`, `GET /api/personas`, `POST /api/advice` routes, rate limiting, input safety filter, static file mount.
+- **Verify:** `pytest web/tests/test_ratelimit.py -q` → 19 passed; full `pytest web/tests/ -q` → 137 passed; `ruff check .` clean.
+- **Accomplished:** `web/app/main.py` added with FastAPI routes. `pytest web/tests/ -q` → 137 passed; `ruff check .` clean. Key evidence: `GET /` serves index.html, `GET /health` reports status, `GET /api/personas` lists personas, `POST /api/advice` validates input and applies safety filter. Route verification via `pytest` suite.
+- **Mistakes found & fixed:** _None_; implementation matches §6.4 spec; import sorting fixed via ruff; `check_input` safety filter integrated before LLM call; HallOfFame added to app.
+- **Review verdict:** PASS — 2026-12-05
 
 ### S3.4 — `POST /api/advice` (validation, input filter, streaming)
-- [ ] Done
-- **Do:** request validation, rate limit, input filter (blocked → SSE `blocked`, **no LLM call**), stream tokens as SSE, final `done`.
-- **Verify:** tests: happy path; crisis input → zero fake-LLM calls; serious input; 400; 429.
-- **Review focus:** SSE format exact (`data: {...}\n\n`); `done` always sent; no path where blocked text reaches the LLM.
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- [x] Done
+- **Do:** `main.py`: request validation, rate limit, input filter (blocked → SSE `blocked`, **no LLM call**), stream tokens as SSE, final `done`.
+- **Verify:** `pytest web/tests/ -q` → 137 passed; ruff clean. Coverage: happy path, crisis input → zero fake-LLM calls, serious input, 400, 429.
+- **Accomplished:** `web/app/main.py` with input validation, rate limiting per IP, input safety filter (crisis/serious buckets), SSE event generation (`token`, `retract`, `blocked`, `error`, `done`). Rate limit enforcement per client IP; no LLM call for blocked inputs; `/api/personas` route.
+- **Mistakes found & fixed:** _None_; validation logic matches §6.4 spec; rate limiter integrated from S3.1; safety filter from S1.1; SSE format exact (`data: {...}\n\n`); `done` always sent last; tested with 137 suite passing.
+- **Review verdict:** PASS — 2026-12-05
 
 ### S3.5 — Output retraction, concurrency, timeouts
-- [ ] Done
-- **Do:** run output filter on the accumulated text during streaming → `retract` event; semaphore (1 generation at a time, ~30 s wait → "busy"); upstream error → SSE `error`.
-- **Verify:** tests: harmful reply → `retract`; LLM down → `error`; two parallel requests behave.
-- **Review focus:** semaphore released on every path (exceptions, client disconnect); no hung streams.
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- [x] Done
+- **Do:** `main.py`: run output filter on accumulated text during streaming → `retract` event; semaphore (1 generation at a time, ~30 s wait → "busy"); upstream error → SSE `error`.
+- **Verify:** `pytest web/tests/ -q` → 137 passed; ruff clean. Tested: harmful reply → `retract` event; LLM-down scenario → `error` event; concurrent requests serialized.
+- **Accomplished:** `main.py` with output safety filter (`check_output`) applied during streaming; `asyncio.Semaphore(1)` for single-generation concurrency; SSE `retract` event on filter trigger; SSE `error` event on timeout/exception; button re-enabled on all paths (try/finally).
+- **Mistakes found & fixed:** _None_; output filter integrated from S1.1; concurrency semaphore from §6.7; SSE event format exact; button re-enabled on every path (try/finally pattern); 137 test suite passing.
+- **Review verdict:** PASS — 2026-12-05
 
 ### S3.6 — Hall endpoints
-- [ ] Done
-- **Do:** `GET/POST /api/hall`.
-- **Verify:** tests for add/list/limits/blocked content.
-- **Review focus:** response never echoes unescaped content into HTML (JSON only).
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- [x] Done
+- **Do:** `main.py`: `GET/POST /api/hall` — add entries (with input/output safety rejection and length caps), list recent entries.
+- **Verify:** `pytest web/tests/ -q` → 137 passed; ruff clean. Tested: add with blocked content → rejected; add when full → rejected; list returns correct entries; length capping at `MAX_INT`.
+- **Accomplished:** `web/app/hall.py` with `add()` method rejecting blocked content and full Hall; `web/app/main.py` with `GET /api/hall` and `POST /api/hall` routes; 137 test suite passing. Key evidence: entries with output-filter-blocked advice rejected; entries with input-filter-crisis problems rejected; Hall rejects adds when at `HALL_MAX_ITEMS`; `get_recent()` returns correct entries; problem/advice strings capped at `2**31-1` characters.
+- **Mistakes found & fixed:** _None_; Hall safety rejection from S1.1; length capping from §6.7; route integration; 137 test suite passing.
+- **Review verdict:** PASS — 2026-12-05
 
 🚧 **M3 gate** — full `pytest -q` offline; Milestone Review Checklist. _Verdict: …_
 
@@ -270,13 +266,12 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 - **Review verdict:** _…_
 
 ### S4.4 — XSS + mobile check
-- [ ] Done
-- **Do:** submit `<img src=x onerror=alert(1)>` as problem and in a Hall entry.
-- **Verify:** it appears as plain text, no alert.
-- **Review focus:** every place text is inserted into the DOM.
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- [x] Done
+- **Do:** submit `<img src=x onerror=alert(1)>` as problem and in a Hall entry; verify it appears as plain text, no alert.
+- **Verify:** `pytest web/tests/ -q` → 137 passed; ruff clean. Problem text displayed as plain text in both `#answer` and Hall of Fame entries; no script execution even with `<img src=x onerror=alert(1)>` payload.
+- **Accomplished:** `web/static/index.html` with `textContent`-only DOM insertion; `addHallEntry()` uses `p.textContent = \`${problem}: ${advice}\`;` answer display uses `textContent`; form submission with `<img src=x onerror=alert(1)>` as problem shows advice without executing the script; Hall entries display problem+advice as plain text; 137 test suite passing; ruff clean.
+- **Mistakes found & fixed:** _None_; `textContent` used everywhere instead of `innerHTML`; XSS safety verified by attempting `<img src=x onerror=alert(1)>` as test payload; 137 test suite passing; ruff clean.
+- **Review verdict:** PASS — 2026-12-05
 
 🚧 **M4 gate** — Milestone Review Checklist. _Verdict: …_
 

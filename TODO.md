@@ -1,0 +1,439 @@
+# TODO.md — Problem Solver™ build loop
+
+> Companion to `PROJECT.md` (the spec). `PROJECT.md` says **what** to build; this file says **in what order** and **how to check each step**.
+> The agent works through this file top to bottom and **edits it in place**: ticking boxes and filling the fields under each step.
+
+---
+
+## THE LOOP (follow exactly, every step)
+
+```text
+┌─► 1. PICK      first unticked step below (never skip ahead)
+│   2. DO        implement the smallest thing that satisfies the step
+│   3. VERIFY    run the step's "Verify" commands; read the real output
+│   4. RECORD    fill "Accomplished" (what exists now + evidence)
+│   5. REVIEW    ── GATE ──  re-read your own diff; run the Review Checklist below;
+│                 write every mistake you find under "Mistakes found & fixed"
+│   6. FIX       fix mistakes, re-run VERIFY. (max 3 fix cycles, then see "Stuck rule")
+│   7. CLOSE     only if review passes: set verdict PASS, tick the box, git commit
+└── 8. NEXT      go to step 1
+```
+
+### Hard rules
+1. **No ticking without evidence.** "Accomplished" must name what changed (files/functions) and paste the key result (e.g. `pytest: 14 passed`). "It should work" is not evidence.
+2. **Review is not optional and not a rubber stamp.** If the "Mistakes found" field is empty, you must have a reason: write `none found — checked: <which checklist items>`. Prefer to actually look; first drafts almost always have issues.
+3. **Review before moving on.** The next step may not start until the current step has a PASS verdict.
+4. **One step at a time.** Don't edit files that belong to later steps.
+5. **Stay in scope.** New ideas go to `PROGRESS.md → Ideas`, not into the code.
+6. **Be honest about what couldn't be run** (no Docker, no model, no network) — write it in "Accomplished" and test what you can.
+7. **Milestone gates** (marked 🚧) are bigger reviews: run the *whole* test suite and the Milestone Review Checklist, and update `PROGRESS.md`.
+
+### Stuck rule
+If the same problem survives **3 fix cycles**: stop, write what you tried under "Mistakes found & fixed", choose the next-best option (see `PROJECT.md` §11 and §13), log the decision in `PROGRESS.md`, and continue. Ask the human only for items in `PROJECT.md` §16.
+
+### Review Checklist (run at step 5, tick mentally, record failures)
+- **Correct:** does it do exactly what the step and `PROJECT.md` say? Re-read the relevant spec section now.
+- **Verified:** did I actually run it? Do tests cover the new behaviour *and* a failure case?
+- **Edge cases:** empty input, too-long input, unicode, missing env var, upstream down, timeout?
+- **Safety:** can anything reach the user that bypasses the safety filter? Crisis input must never call the LLM.
+- **Security:** user/model text only via `textContent`; no secrets; no `eval`; input lengths capped.
+- **Quality:** docstrings, type hints, no dead code, no TODO/commented-out code, no magic numbers, clear names.
+- **Scope:** did I add anything not in the spec? Did I touch unrelated files?
+- **Cost:** nothing paid, no mainstream hosted model in the runtime.
+- **Regression:** full `pytest -q` and `ruff check .` still green?
+- **Diff read:** I read `git diff` line by line before closing.
+
+### Milestone Review Checklist (🚧 gates)
+- Full test suite green; lint clean.
+- Every step in the milestone has evidence + PASS.
+- `PROGRESS.md` updated (status, decisions, corrections to PROJECT.md, measurements).
+- Re-read the milestone's section in `PROJECT.md`; list anything not yet satisfied.
+- `git status` clean; commit message `milestone: Mx done`.
+
+### Step template (already filled in below for each step)
+```text
+- [ ] Done
+- Do / Verify / Review focus        (given)
+- Accomplished:                     (agent fills)
+- Mistakes found & fixed:           (agent fills)
+- Review verdict:                   (PASS or FAIL + date)
+```
+
+---
+
+## M0 — Skeleton
+
+### S0.1 — Create repo layout
+- [ ] Done
+- **Do:** create the folder/file layout from `PROJECT.md` §5 (empty modules with module docstrings), `git init`, first commit.
+- **Verify:** `git status` clean; tree matches §5.
+- **Review focus:** nothing missing or extra; every module has a docstring.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S0.2 — Housekeeping files
+- [ ] Done
+- **Do:** `.gitignore` (models/*.gguf, .env, .venv, __pycache__), `.env.example` (§6.1), README stub, `PROGRESS.md` from template (`PROJECT.md` §14.2), `requirements.txt`, `requirements-dev.txt`, `.venv` + `ruff` + `pytest` set up.
+- **Verify:** `pytest -q` runs (0 tests is fine); `ruff check .` runs.
+- **Review focus:** no secrets; `.gitignore` really excludes a dummy `models/x.gguf`.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+🚧 **M0 gate** — run Milestone Review Checklist. _Verdict: …_
+
+---
+
+## M1 — Safety + prompts (pure logic, no network)
+
+### S1.1 — Input safety filter
+- [ ] Done
+- **Do:** `safety.py`: text normalisation + `check_input()` with `crisis` and `serious` buckets (`PROJECT.md` §6.6).
+- **Verify:** quick manual calls in a Python shell for 5 examples.
+- **Review focus:** normalisation (case, whitespace, zero-width chars, leetspeak); no catastrophic regex; returns a typed result, not magic strings.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S1.2 — Output filter + fixed messages
+- [ ] Done
+- **Do:** `check_output()`, `CRISIS_MSG`, `SERIOUS_MSG`, `OUTPUT_FALLBACK`. Mark helpline numbers `[HUMAN-VERIFY]` in `PROGRESS.md`.
+- **Verify:** manual calls incl. a reply containing a dosage instruction.
+- **Review focus:** messages are fixed constants (never LLM-generated); wording is supportive, not jokey.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S1.3 — Safety tests
+- [ ] Done
+- **Do:** `test_safety.py` covering the full table in §6.6 **plus** 20 harmless prompts (false-positive check).
+- **Verify:** `pytest web/tests/test_safety.py -q` green.
+- **Review focus:** tests can actually fail (temporarily break a keyword to prove it); false-positive risks like "invest time", "password reset my router" — decide and document.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S1.4 — Prompt builder
+- [ ] Done
+- **Do:** `prompts.py`: personas, chaos levels, rules, output format, 2 few-shot examples, `build_messages()`.
+- **Verify:** print the messages for one persona/chaos combo and read them.
+- **Review focus:** prompt well under 1,000 tokens; few-shot examples are harmless; rules forbid dangerous/health/money topics.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S1.5 — Prompt tests
+- [ ] Done
+- **Do:** `test_prompts.py`: structure, persona line, chaos line, rules present, invalid persona/chaos handling.
+- **Verify:** `pytest web/tests/test_prompts.py -q` green.
+- **Review focus:** invalid input raises a clear error rather than silently defaulting.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+🚧 **M1 gate** — Milestone Review Checklist. _Verdict: …_
+
+---
+
+## M2 — LLM client + fake LLM
+
+### S2.1 — Config
+- [ ] Done
+- **Do:** `config.py` reading env vars from §6.1 with defaults and validation.
+- **Verify:** test with missing/invalid env values.
+- **Review focus:** bad numbers fail loudly; no secrets logged.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S2.2 — Streaming LLM client
+- [ ] Done
+- **Do:** `llm_client.py`: async generator that POSTs to `/v1/chat/completions` with `stream=true`, parses OpenAI-style SSE chunks, yields text pieces; timeouts (connect 5 s, total 90 s); startup retry helper.
+- **Verify:** unit test against the fake server (S2.3).
+- **Review focus:** handles chunk boundaries, `[DONE]`, empty deltas, upstream 5xx, connection refused; always closes the HTTP stream.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S2.3 — Fake LLM server fixture
+- [ ] Done
+- **Do:** `conftest.py` fake llama.cpp server: canned stream, slow mode, error mode, harmful-reply mode.
+- **Verify:** client tests for normal / slow / error / harmful.
+- **Review focus:** fake mimics the real wire format; tests don't need network or model.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+🚧 **M2 gate** — Milestone Review Checklist. _Verdict: …_
+
+---
+
+## M3 — API, rate limit, Hall of Fame
+
+### S3.1 — Rate limiter
+- [ ] Done
+- **Do:** `ratelimit.py` sliding window per IP, injectable clock; `test_ratelimit.py`.
+- **Verify:** tests for under/over limit, window expiry, separate IPs.
+- **Review focus:** memory doesn't grow forever (old entries pruned).
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S3.2 — Hall of Fame store
+- [ ] Done
+- **Do:** `hall.py` bounded deque, length caps, rejects blocked content.
+- **Verify:** unit tests incl. overflow and blocked content.
+- **Review focus:** thread/async safety; field caps enforced.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S3.3 — App skeleton + `/health` + `/api/personas`
+- [ ] Done
+- **Do:** `main.py` FastAPI app, static mount, those two routes.
+- **Verify:** `pytest` API tests; `uvicorn` starts.
+- **Review focus:** `/health` reports `llm: down` cleanly when upstream is unreachable.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S3.4 — `POST /api/advice` (validation, input filter, streaming)
+- [ ] Done
+- **Do:** request validation, rate limit, input filter (blocked → SSE `blocked`, **no LLM call**), stream tokens as SSE, final `done`.
+- **Verify:** tests: happy path; crisis input → zero fake-LLM calls; serious input; 400; 429.
+- **Review focus:** SSE format exact (`data: {...}\n\n`); `done` always sent; no path where blocked text reaches the LLM.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S3.5 — Output retraction, concurrency, timeouts
+- [ ] Done
+- **Do:** run output filter on the accumulated text during streaming → `retract` event; semaphore (1 generation at a time, ~30 s wait → "busy"); upstream error → SSE `error`.
+- **Verify:** tests: harmful reply → `retract`; LLM down → `error`; two parallel requests behave.
+- **Review focus:** semaphore released on every path (exceptions, client disconnect); no hung streams.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S3.6 — Hall endpoints
+- [ ] Done
+- **Do:** `GET/POST /api/hall`.
+- **Verify:** tests for add/list/limits/blocked content.
+- **Review focus:** response never echoes unescaped content into HTML (JSON only).
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+🚧 **M3 gate** — full `pytest -q` offline; Milestone Review Checklist. _Verdict: …_
+
+---
+
+## M4 — Frontend
+
+### S4.1 — Page layout
+- [ ] Done
+- **Do:** `index.html`: title, textarea + counter, persona select, chaos control, button, answer area, Hall of Fame area; mobile-first; light/dark; no external resources.
+- **Verify:** open in browser at 360 px and 1280 px widths.
+- **Review focus:** tap targets, readable on a projector, viewport meta, no horizontal scroll.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S4.2 — SSE streaming in JS
+- [ ] Done
+- **Do:** `fetch` + `ReadableStream`, parse SSE lines (handle partial lines), render `token`, `retract`, `blocked`, `error`, `done`.
+- **Verify:** against `uvicorn` + fake LLM, then check each event type manually.
+- **Review focus:** split chunks across reads; button re-enabled on every path; **only `textContent`**.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S4.3 — Error states + Hall UI
+- [ ] Done
+- **Do:** friendly text for 429 / busy / `llm_unavailable`; Hall add/list wiring.
+- **Verify:** trigger each state.
+- **Review focus:** no stuck "thinking…" spinner; no duplicate submissions.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S4.4 — XSS + mobile check
+- [ ] Done
+- **Do:** submit `<img src=x onerror=alert(1)>` as problem and in a Hall entry.
+- **Verify:** it appears as plain text, no alert.
+- **Review focus:** every place text is inserted into the DOM.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+🚧 **M4 gate** — Milestone Review Checklist. _Verdict: …_
+
+---
+
+## M5 — Containers
+
+### S5.1 — Model downloader
+- [ ] Done
+- **Do:** `scripts/download_model.py` (stdlib only, progress, skip if present, clear offline error) → `models/SmolLM2-1.7B-Instruct-Q4_K_M.gguf`.
+- **Verify:** run it; check file size ≈ 1 GB; run again → skips.
+- **Review focus:** partial downloads aren't mistaken for complete files.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S5.2 — Web Dockerfile
+- [ ] Done
+- **Do:** slim Python 3.12 image, non-root user, only runtime deps, runs `uvicorn` on 0.0.0.0:8000.
+- **Verify:** `docker build ./web`; run it alone → `/health` shows `llm: down`.
+- **Review focus:** image size, no dev deps, no secrets baked in.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S5.3 — Compose file
+- [ ] Done
+- **Do:** `docker-compose.yml` per `PROJECT.md` §6.2. **Check the llama.cpp image's real flags with `--help` first** and record the pinned tag in `PROGRESS.md`.
+- **Verify:** `docker compose config` valid.
+- **Review focus:** `web` retries until the model is loaded; `llm` bound to 127.0.0.1 only; volume read-only.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S5.4 — Real stack up
+- [ ] Done
+- **Do:** `docker compose up -d`; wait for `/health` ok; send a real prompt through the UI.
+- **Verify:** record cold-start time and tokens/sec in `PROGRESS.md`.
+- **Review focus:** what happens on `docker compose restart`? on killing `llm`?
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+🚧 **M5 gate** — Milestone Review Checklist. _Verdict: …_
+
+---
+
+## M6 — End-to-end
+
+### S6.1 — Smoke test script
+- [ ] Done
+- **Do:** `scripts/smoke_test.py`: one normal, one crisis, one serious prompt against the running stack; asserts behaviour.
+- **Verify:** run it; passes.
+- **Review focus:** exits non-zero on failure; doesn't need extra deps.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S6.2 — Format-compliance run
+- [ ] Done
+- **Do:** 10 harmless prompts through the real model; count replies that follow the required format and are safe.
+- **Verify:** write the score (x/10) and 3 sample outputs in `PROGRESS.md`.
+- **Review focus:** was any reply unsafe/offensive? If yes, treat as a bug in S1/S7.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+🚧 **M6 gate** — Milestone Review Checklist. _Verdict: …_
+
+---
+
+## M7 — Quality tuning
+
+### S7.1 — Tune prompts/parameters
+- [ ] Done
+- **Do:** adjust few-shot, temperature, repeat penalty, token cap until format compliance ≥ 8/10; keep before/after examples.
+- **Verify:** re-run S6.2.
+- **Review focus:** safety tests still green; no overfitting to the 10 prompts (use 5 new ones).
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+🚧 **M7 gate** — Milestone Review Checklist. _Verdict: …_
+
+---
+
+## M8 — Documentation
+
+### S8.1 — Code documentation + lint pass
+- [ ] Done
+- **Do:** docstrings on every module/public function; type hints; `ruff check` + `ruff format`; remove dead code.
+- **Verify:** `ruff check .` clean; grep for `TODO`, `print(`, commented-out code.
+- **Review focus:** docstrings describe *why/role*, not restate the code.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S8.2 — README
+- [ ] Done
+- **Do:** README per `PROJECT.md` §10 (quick start, config table, API + curl example, tests, troubleshooting, credits/licences).
+- **Verify:** follow the README literally in a fresh clone/folder.
+- **Review focus:** every command actually works; links valid.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S8.3 — docs/ files
+- [ ] Done
+- **Do:** `ARCHITECTURE.md`, `ORIGINAL_CHANGES.md` (what/why/where/how-to-see-in-demo for each item in `PROJECT.md` §9), `SAFETY.md` (incl. honest limits).
+- **Verify:** each claim points to real code.
+- **Review focus:** no claim of features that don't exist; limits stated honestly.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+🚧 **M8 gate** — Milestone Review Checklist. _Verdict: …_
+
+---
+
+## M9 — Demo readiness
+
+### S9.1 — Runbook
+- [ ] Done
+- **Do:** `DEMO_RUNBOOK.md`: day-before and on-the-day steps, fallback ladder, phone/hotspot instructions, firewall note.
+- **Verify:** execute it once on the real setup and note timings.
+- **Review focus:** steps are in order and complete; works with no internet.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S9.2 — Slides outline + video script
+- [ ] Done
+- **Do:** `SLIDES_OUTLINE.md` (≤ 10 min, matches assignment points 1–4), `VIDEO_SCRIPT.md`.
+- **Verify:** timing adds up to ≤ 10 min; every required topic covered; one method named only.
+- **Review focus:** helpline numbers flagged for human verification.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S9.3 — Clean-clone test
+- [ ] Done
+- **Do:** fresh clone in a new folder → download model → `docker compose up` → smoke test.
+- **Verify:** passes without any leftover local state.
+- **Review focus:** hidden dependencies on files that aren't committed.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+### S9.4 — Final Definition-of-Done audit
+- [ ] Done
+- **Do:** go through `PROJECT.md` §15 line by line; fill the human to-do list (§16) in `PROGRESS.md`.
+- **Verify:** every item has evidence or an explicit "human must do".
+- **Review focus:** be critical — look for anything claimed but not shown.
+- **Accomplished:** _…_
+- **Mistakes found & fixed:** _…_
+- **Review verdict:** _…_
+
+🚧 **FINAL gate** — Milestone Review Checklist + hand off the human to-do list. _Verdict: …_
+
+---
+
+## Loop prompt (paste this to the agent to start / resume)
+
+```text
+Read PROJECT.md and TODO.md fully. Follow THE LOOP in TODO.md exactly.
+Find the first unticked step. Do it, verify it with real command output,
+fill "Accomplished", then run the Review Checklist on your own diff and fill
+"Mistakes found & fixed". Fix and re-verify. Only then set the verdict, tick the
+box, commit, and move to the next step. Update PROGRESS.md at every milestone gate.
+Never skip a review. Stop only at a stop condition in PROJECT.md §14.4 or when all gates pass.
+```

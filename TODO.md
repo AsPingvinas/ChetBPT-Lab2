@@ -115,13 +115,13 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 - **Review verdict:** PASS — 2026-12-05
 
 ### S1.4 — Prompt builder
-- [ ] Done
+- [x] Done
 - **Do:** `prompts.py`: personas, chaos levels, rules, output format, 2 few-shot examples, `build_messages()`.
 - **Verify:** print the messages for one persona/chaos combo and read them.
 - **Review focus:** prompt well under 1,000 tokens; few-shot examples are harmless; rules forbid dangerous/health/money topics.
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- **Accomplished:** Filled `web/app/prompts.py` with `PERSONAS` (the three §6.5 names plus a 4th, "Retired Supervillain"), `DEFAULT_PERSONA`, `CHAOS_LEVELS` (1 mildly unhelpful / 2 clearly ridiculous / 3 absurd), the always-on `RULES` block (funny, obviously silly, never dangerous/illegal/violent/health/money/safety, under ~110 words), the exact §6.5 output-format block, two harmless `FEW_SHOT` exchanges ("toast is burnt", "late for class") and `build_messages(problem, persona, chaos)` returning `[system, user/assistant few-shot pairs, user]`; invalid persona/chaos raise `ValueError` listing the supported options. Evidence: printed a Pirate Consultant/chaos-3 prompt and read it (system contains persona + chaos + rules + format, then 2 few-shot pairs, then the user problem); total 1,236 chars ≈ 309 tokens, well under 1,000. Manual checks: default messages roles `['system','user','assistant','user','assistant','user']`; default persona/chaos lines present; `persona='Nope'`, `chaos=4`, `chaos='2'` each raise a clear `ValueError`. `ruff check .` → All checks passed!; `ruff format --check web/app/prompts.py` → already formatted; full `pytest -q` → 45 passed (prompt tests are S1.5).
+- **Mistakes found & fixed:** Review found `ruff` ISC004 on both unparenthesised implicit string concatenations in `FEW_SHOT`; wrapped each few-shot answer in parentheses. Re-read the diff and confirmed all messages are built from constants, the few-shot advice is harmless, and no other file changed. Deliberately did not add `test_prompts.py` (S1.5).
+- **Review verdict:** PASS — 2026-12-05
 
 ### S1.5 — Prompt tests
 - [ ] Done

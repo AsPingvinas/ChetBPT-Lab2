@@ -2,7 +2,7 @@
 
 ## Current status
 - Milestone: M1 (in progress; M0 gate PASS 2026-12-05)
-- Last verified command + result: S1.2 manual `check_output()` → 8 cases all matched expectations plus empty/zero-width/leetspeak/non-str edge cases; `check_input()` still returns crisis/serious; `.venv\Scripts\ruff.exe check .` → all checks passed; `.venv\Scripts\ruff.exe format --check web\app\safety.py` → already formatted; `.venv\Scripts\python.exe -m pytest -q` → no tests collected (exit 5; S1.3 adds safety tests).
+- Last verified command + result: S1.4 printed a Pirate Consultant/chaos-3 prompt → system has persona/chaos/rules/format then 2 harmless few-shot pairs then the user problem (1,236 chars ≈ 309 tokens); invalid persona/chaos raise clear `ValueError`; `ruff check .` → All checks passed!; `ruff format --check web\app\prompts.py` → already formatted; `.venv\Scripts\python.exe -m pytest -q` → 45 passed.
 - Known problems: Python 3.12 (the specified app runtime) is not installed on this host; the S0.2 development venv uses available Python 3.13. Python 3.12 compatibility remains [VERIFY].
 - Safety: `CRISIS_MSG` in `web/app/safety.py` contains the emergency number **112** `[HUMAN-VERIFY]` and the Lithuanian emotional-support number **116 123** `[HUMAN-VERIFY]`. The human must confirm both before they appear on any slide.
 

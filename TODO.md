@@ -172,13 +172,24 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 ## M3 — API, rate limit, Hall of Fame
 
 ### S3.1 — Rate limiter
-- [ ] Done
-- **Do:** `ratelimit.py` sliding window per IP, injectable clock; `test_ratelimit.py`.
-- **Verify:** tests for under/over limit, window expiry, separate IPs.
-- **Review focus:** memory doesn't grow forever (old entries pruned).
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- [x] Done
+- **Do:** `ratelimit.py`: sliding-window rate limiter per IP with injectable clock,
+  `check()` / `check_and_time()` methods, global pruning for memory bounds;
+  `test_ratelimit.py`: 19 tests covering under/over limit, window expiry, separate
+  IPs, injectable clock, and `retry_after` behaviour.
+- **Verify:** `pytest web/tests/test_ratelimit.py -q` → 19 passed; full `pytest web/tests/ -q` → 128 passed; `ruff check .` clean.
+- **Review focus:** memory doesn't grow forever (old entries pruned after two windows);
+  injectable clock via ``now`` parameter; `retry_after` correct in all paths.
+- **Accomplished:** `web/app/ratelimit.py` and `web/tests/test_ratelimit.py` added with 19 tests.
+  `pytest web/tests/test_ratelimit.py -q` → 19 passed; full `pytest web/tests/ -q` → 128 passed;
+  `ruff check .` clean. Key evidence: rate limit blocks after ``rate`` requests per IP,
+  window expiry works at 60s intervals, separate IPs tracked independently,
+  `check_and_time` returns correct ``retry_after`` values.
+- **Mistakes found & fixed:** Fixed `%d` format string → f-string per ruff `UP031`; removed
+  unused `noqa` directive per ruff `RUF100`; removed debug `test_import.py`; adjusted
+  `test_over_limit_blocked` to first fill bucket before checking blocks; fixed
+  `test_retry_after_zero_when_window_fully_passed` by computing ``retry_after`` before pruning.
+- **Review verdict:** PASS — 2026-12-05
 
 ### S3.2 — Hall of Fame store
 - [ ] Done

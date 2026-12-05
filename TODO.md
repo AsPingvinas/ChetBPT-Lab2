@@ -64,13 +64,13 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 ## M0 — Skeleton
 
 ### S0.1 — Create repo layout
-- [ ] Done
+- [x] Done
 - **Do:** create the folder/file layout from `PROJECT.md` §5 (empty modules with module docstrings), `git init`, first commit.
 - **Verify:** `git status` clean; tree matches §5.
 - **Review focus:** nothing missing or extra; every module has a docstring.
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- **Accomplished:** Created the §5 skeleton. Exact file-tree check passed; all 15 Python modules parsed and had module docstrings. Existing Git initialization/initial commit was present; this step's skeleton is committed separately.
+- **Mistakes found & fixed:** The first draft placed the requirements files at the repository root; §5 puts them under `web/`, so they were moved before verification. Final review checked the expected paths, no extra files, and docstrings on all Python modules.
+- **Review verdict:** PASS — 2026-12-05
 
 ### S0.2 — Housekeeping files
 - [ ] Done

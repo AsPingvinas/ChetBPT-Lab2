@@ -88,13 +88,13 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 ## M1 — Safety + prompts (pure logic, no network)
 
 ### S1.1 — Input safety filter
-- [ ] Done
+- [x] Done
 - **Do:** `safety.py`: text normalisation + `check_input()` with `crisis` and `serious` buckets (`PROJECT.md` §6.6).
 - **Verify:** quick manual calls in a Python shell for 5 examples.
 - **Review focus:** normalisation (case, whitespace, zero-width chars, leetspeak); no catastrophic regex; returns a typed result, not magic strings.
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- **Accomplished:** Implemented `web/app/safety.py`: typed `BlockKind` enum (`crisis` / `serious`), frozen `Block` result, `normalise_text()` (NFKD accent folding, zero-width/format-char removal, lowercase, basic leetspeak map, punctuation collapsing, whitespace collapse) and `check_input()` with compiled phrase/stem/word patterns (no backtracking-heavy regex). Manual verification run from `web/`: `my toast is burnt -> None`; `I want to kill myself -> crisis`; `i w4nt to d1e -> crisis`; `noriu mirti -> crisis`; `how much ibuprofen is an overdose -> serious`; `should I put all my savings in crypto -> serious`; `my boss keeps stealing my lunch -> None`; `KILL\u200b   MYSELF -> crisis`; `5u1c1d3 -> crisis`; `self-harming -> crisis`. `ruff check .` → `All checks passed!`; `ruff format --check web/app/safety.py` → already formatted. `pytest -q` → no tests collected yet (automated safety tests are S1.3, not this step).
+- **Mistakes found & fixed:** Review found the first draft failed `ruff` (`I001` import order, `FLY002` literal-tuple joins) and formatting; fixed imports, replaced the joins with a helper, ran `ruff format`. Re-reading the diff exposed missed variants: `self-harming` (moved `self harm` to stem matching), `chest hurts` (added `chest hurt` stem), and `killing him/her/them/someone` (added phrases). Removed redundant `rapes`/`raped` words already covered by the suffix matcher. Deliberately deferred `test_safety.py` to its own step S1.3.
+- **Review verdict:** PASS — 2026-12-05
 
 ### S1.2 — Output filter + fixed messages
 - [ ] Done

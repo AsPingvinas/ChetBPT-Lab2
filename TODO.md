@@ -157,13 +157,13 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 - **Review verdict:** PASS — 2026-12-05
 
 ### S2.3 — Fake LLM server fixture
-- [ ] Done
+- [x] Done
 - **Do:** `conftest.py` fake llama.cpp server: canned stream, slow mode, error mode, harmful-reply mode.
 - **Verify:** client tests for normal / slow / error / harmful.
 - **Review focus:** fake mimics the real wire format; tests don't need network or model.
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- **Accomplished:** Filled `web/tests/conftest.py` with `FakeLLMServer` backed by `httpx.MockTransport` (no socket, no model) and `_ChunkedSSEStream`, which emits a llama.cpp-style SSE body (role-only delta, keep-alive comment, empty delta, content deltas, `data: [DONE]`) split into 7-byte pieces so chunk boundaries cut through events/JSON. Modes: `use_normal()`, `use_slow(delay)`, `use_error(status)`, `use_harmful()`; `/health` returns a configurable status; the fake records `request_count`, `health_count`, `last_payload` and `last_stream`. Fixtures `fake_llm` and `llm_settings` are exported for later API tests. Added `web/tests/test_llm_client.py` (5 tests): normal stream reassembles split chunks, sends the sampling payload and closes the stream; harmless canned reply passes `check_output`; slow stream (1 s chunks, total budget patched to 0.05 s) raises `LLMError`; upstream 503 raises `LLMError`; harmful reply streams verbatim and trips `check_output` for the API layer to retract; `wait_for_llm` follows `/health`. Added `pytest.ini` with `asyncio_mode = strict` and `asyncio_default_fixture_loop_scope = function` (removes the pytest-asyncio deprecation warning). Evidence: `.venv\Scripts\python.exe -m pytest web/tests/test_llm_client.py -q` → `5 passed in 0.19s`; full `pytest -q` → `109 passed in 0.57s`; `ruff check .` → `All checks passed!`; `ruff format --check web/tests/conftest.py web/tests/test_llm_client.py` → already formatted. §5 has no dedicated client-test file; `test_llm_client.py` plus `pytest.ini` are the minimal additions needed for the M2 acceptance ("streaming test passes against the fake server").
+- **Mistakes found & fixed:** Re-reading the first draft caught two tests still referencing `DEFAULT_TOKENS`/`HARMFUL_TOKENS` after the conftest import was removed (`NameError` in 2 tests) and an unsorted import block; switched the assertions to `fake_llm.tokens` and merged the imports. Hardening from the review: `use_error()` now resets prior state through `use_normal()` and `use_normal()` resets the health status, so mode helpers cannot leak state between uses; added `check_output(...) is False/True` assertions to prove the canned normal reply is harmless and the harmful mode genuinely trips the safety filter.
+- **Review verdict:** PASS — 2026-12-05
 
 🚧 **M2 gate** — Milestone Review Checklist. _Verdict: …_
 

@@ -2,7 +2,7 @@
 
 ## Current status
 - Milestone: M1 (in progress; M0 gate PASS 2026-12-05)
-- Last verified command + result: S1.1 manual `check_input()` run (crisis/serious/allowed examples all correct, incl. leetspeak, zero-width chars, Lithuanian stems); `.venv\Scripts\ruff.exe check .` → all checks passed; `.venv\Scripts\ruff.exe format --check web\app\safety.py` → already formatted; `.venv\Scripts\python.exe -m pytest -q` → no tests collected yet (S1.3 adds safety tests).
+- Last verified command + result: S1.1 manual `check_input()` → 10 cases passed, including "how should I invest?" as serious; `.venv\Scripts\ruff.exe check .` → all checks passed; `.venv\Scripts\ruff.exe format --check web\app\safety.py` → already formatted; `.venv\Scripts\python.exe -m pytest -q` → no tests collected (exit 5; S1.3 adds safety tests).
 - Known problems: Python 3.12 (the specified app runtime) is not installed on this host; the S0.2 development venv uses available Python 3.13. Python 3.12 compatibility remains [VERIFY].
 
 ## Decisions made (with reason)

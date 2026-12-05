@@ -5,7 +5,7 @@ $MaxFails = if ($env:MAX_FAILS) { [int]$env:MAX_FAILS } else { 6 }
 $MaxStale = if ($env:MAX_STALE) { [int]$env:MAX_STALE } else { 3 }
 $Model = $env:MODEL                      # e.g. "opencode/deepseek-v4.1-flash-free"
 $PromptFile = "step_prompt.md"
-$LimitRe = '429|rate.?limit|quota|usage limit|too many requests|limit reached'
+$LimitRe = '(?im)^\s*(?:error|failed|fatal)\s*:[^\r\n]*(?:429|rate.?limit|quota|usage limit|too many requests|limit reached)'
 
 git rev-parse --git-dir *> $null
 if ($LASTEXITCODE -ne 0) { Write-Host "Not a git repo. Run 'git init' first."; exit 1 }

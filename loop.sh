@@ -7,7 +7,7 @@ MAX_FAILS="${MAX_FAILS:-6}"          # consecutive failed/rate-limited runs befo
 MAX_STALE="${MAX_STALE:-3}"          # consecutive runs with no git/TODO change before giving up
 MODEL="${MODEL:-}"                   # e.g. "opencode/deepseek-v4.1-flash-free"
 PROMPT_FILE="step_prompt.md"
-LIMIT_RE='429|rate.?limit|quota|usage limit|too many requests|limit reached'
+LIMIT_RE='^[[:space:]]*(error|failed|fatal)[[:space:]]*:[^[:cntrl:]]*(429|rate.?limit|quota|usage limit|too many requests|limit reached)'
 
 git rev-parse --git-dir >/dev/null 2>&1 || { echo "Not a git repo. Run 'git init' first."; exit 1; }
 [ -f "$PROMPT_FILE" ] && [ -f TODO.md ] && [ -f PROJECT.md ] || { echo "Missing prompt/TODO.md/PROJECT.md"; exit 1; }
@@ -26,11 +26,7 @@ for i in $(seq 1 "$MAX_ITERS"); do
   [ "$left" -eq 0 ] && { echo "All steps ticked."; break; }
   echo "=== iteration $i | $left steps left | $(date '+%F %T') ==="
   before=$(snapshot)
-  if [ -n "$MODEL" ]; then
-    out=$(opencode run --model "$MODEL" "$(cat "$PROMPT_FILE")" 2>&1); code=$?   # [VERIFY flag name: opencode run --help]
-  else
-    out=$(opencode run "$(cat "$PROMPT_FILE")" 2>&1); code=$?
-  fi
+  out=$(opencode run --model "$MODEL" "$(cat "$PROMPT_FILE")" 2>&1); code=$?
   printf '\n===== iteration %s %s (exit %s) =====\n%s\n' "$i" "$(date '+%F %T')" "$code" "$out" >> logs/loop.log
   echo "$out" | grep 'STEP_RESULT' | tail -1
   echo "$out" | grep -q 'STEP_RESULT: ALL_DONE' && { echo "Agent reports ALL_DONE."; break; }

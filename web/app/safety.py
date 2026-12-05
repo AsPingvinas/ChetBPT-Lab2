@@ -69,6 +69,7 @@ _SERIOUS_STEMS = (
     "diagnos",
     "abus",
     "assault",
+    "invest",
     "weapon",
     "poison",
     "crypto",

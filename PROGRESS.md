@@ -1,9 +1,9 @@
 # Progress log
 
 ## Current status
-- Milestone: M2 (in progress; M1 done; M1 gate PASS 2026-12-05; M0 gate PASS 2026-12-05)
-- Last verified command + result: S2.1 added `web/app/config.py` and `web/tests/test_config.py`; `.venv\Scripts\python.exe -m pytest web/tests/test_config.py -q` → 43 passed; full `pytest -q` → 104 passed in 0.32s; `ruff check .` → All checks passed!; `ruff format --check web/app/config.py web/tests/test_config.py` → already formatted.
-- Known problems: Python 3.12 (the specified app runtime) is not installed on this host; the S0.2 development venv uses available Python 3.13. Python 3.12 compatibility remains [VERIFY]. `pytest-asyncio` emits a `PytestDeprecationWarning` because `asyncio_default_fixture_loop_scope` is unset; harmless now, configure it when async tests arrive (M2).
+- Milestone: M2 (in progress; S2.1 and S2.2 done; M1 gate PASS 2026-12-05; M0 gate PASS 2026-12-05)
+- Last verified command + result: S2.2 added `web/app/llm_client.py`; temporary `httpx.MockTransport` check (not committed) exercised split SSE chunks, `[DONE]`, empty deltas, 5xx, connection refused, 90 s total timeout and startup retry; full `pytest -q` → 104 passed in 0.38s; `ruff check .` → All checks passed!; `ruff format --check web/app/llm_client.py` → already formatted.
+- Known problems: Python 3.12 (the specified app runtime) is not installed on this host; the S0.2 development venv uses available Python 3.13. Python 3.12 compatibility remains [VERIFY]. `pytest-asyncio` emits a `PytestDeprecationWarning` because `asyncio_default_fixture_loop_scope` is unset; harmless now, configure it when async tests arrive (M2). llama.cpp's `/health` readiness route used by `wait_for_llm()` is assumed and remains `[VERIFY]` until the real image runs in M5.
 - Safety: `CRISIS_MSG` in `web/app/safety.py` contains the emergency number **112** `[HUMAN-VERIFY]` and the Lithuanian emotional-support number **116 123** `[HUMAN-VERIFY]`. The human must confirm both before they appear on any slide.
 
 ## Decisions made (with reason)
@@ -12,6 +12,7 @@
 - 2026-12-05 — Completed the overdue M0 gate after S1.1: the §5 layout is tracked, S0.1/S0.2 have PASS evidence, lint is clean, and `pytest -q` runs (0 tests until S1.3).
 - 2026-12-05 — Passed the M1 gate: every §6.6 safety-table row is covered by `test_safety.py`, the prompt builder is covered by `test_prompts.py`, `pytest web/tests/test_safety.py web/tests/test_prompts.py -q` → 61 passed, full suite → 61 passed, `ruff check .` clean.
 - 2026-12-05 — S2.1 uses plain `os.environ` + a frozen dataclass (no new dependency) per §5/§6.1; `Settings.from_env()` is injectable for tests and `get_settings()` caches one validated instance per process.
+- 2026-12-05 — S2.2 implements the client with `httpx` (already a dependency), `asyncio.timeout` for the 90 s total generation budget, and a `/health` polling helper for the ~120 s startup window. The reusable fake server and its committed client tests are deliberately left to S2.3, so S2.2 was verified with a temporary `httpx.MockTransport` script.
 
 ## Corrections to PROJECT.md (tool flags, names, versions)
 - None yet.

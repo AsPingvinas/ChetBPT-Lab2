@@ -148,13 +148,13 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 - **Review verdict:** PASS — 2026-12-05
 
 ### S2.2 — Streaming LLM client
-- [ ] Done
+- [x] Done
 - **Do:** `llm_client.py`: async generator that POSTs to `/v1/chat/completions` with `stream=true`, parses OpenAI-style SSE chunks, yields text pieces; timeouts (connect 5 s, total 90 s); startup retry helper.
 - **Verify:** unit test against the fake server (S2.3).
 - **Review focus:** handles chunk boundaries, `[DONE]`, empty deltas, upstream 5xx, connection refused; always closes the HTTP stream.
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- **Accomplished:** Filled `web/app/llm_client.py`: `stream_chat(messages, settings)` POSTs `{LLM_BASE_URL}/v1/chat/completions` with `stream=true` and the validated `Settings` sampling values; `_extract_content()` parses OpenAI-style SSE lines, ignores comments/keep-alives/empty deltas/non-`data:` lines, stops on `[DONE]`, and raises `LLMError` for an in-stream `error`; HTTP failures, 5xx and timeouts become `LLMError`. Timeouts are connect 5 s and total 90 s (`asyncio.timeout`); the response is always closed by `client.stream(...)` context managers. `wait_for_llm()` polls llama.cpp `/health` every 2 s for up to 120 s and returns readiness as a bool. Evidence from a temporary `httpx.MockTransport` script (not committed; S2.3 owns the reusable fake server): split SSE chunks across 7-byte boundaries → `['Terrible', ' advice!']` and the response stream closed; 500 → `LLMError`; connection refused → `LLMError`; 0.05 s total timeout → `LLMError`; startup 503 then 200 → `True` after 2 probes; connection refused → `False`. `ruff check .` → All checks passed!; `ruff format --check web/app/llm_client.py` → already formatted; full `pytest -q` → `104 passed in 0.38s`. The real llama.cpp `/health` route is assumed and marked `[VERIFY]` until M5 (no Docker here).
+- **Mistakes found & fixed:** Review found the startup probe inherited the caller's HTTP timeout, so a reused 90 s streaming client could block the readiness loop for 90 s per probe; fixed by passing the 5 s connect timeout to every health GET. Also replaced the duplicated owned-client/external-client wait loops with `_wait_until_ready()`. Re-ran the temporary verification, `ruff`, and the full suite after both fixes. Checklist checked: correct vs §6.2/§6.5/§6.7 (streaming, sampling, timeouts, startup retry); chunk boundaries, `[DONE]`, empty deltas, 5xx, refused and timeout all exercised; no user text logged and no secrets; only `web/app/llm_client.py` changed; full diff read line by line.
+- **Review verdict:** PASS — 2026-12-05
 
 ### S2.3 — Fake LLM server fixture
 - [ ] Done

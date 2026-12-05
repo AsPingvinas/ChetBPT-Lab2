@@ -24,39 +24,13 @@
     @media (prefers-color-scheme: dark) {
       :root { --bg: #111; --fg: #eee; }
     }
-    body {
-      background: var(--bg);
-      color: var(--fg);
-    }
-    .container {
-      max-width: 420px;
-      margin: 2rem auto;
-      padding: 0 1rem;
-    }
-    h1 {
-      text-align: center;
-      margin: 0.5rem 0 0.2rem;
-      font-size: 1.5rem;
-    }
-    .subtitle {
-      text-align: center;
-      margin: 0 0 1.5rem;
-      font-size: 0.9rem;
-      color: #666;
-    }
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-    .row {
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-    }
-    .controls label {
-      font-size: 0.8rem;
-    }
+    body { background: var(--bg); color: var(--fg); }
+    .container { max-width: 420px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { text-align: center; margin: 0.5rem 0 0.2rem; font-size: 1.5rem; }
+    .subtitle { text-align: center; margin: 0 0 1.5rem; font-size: 0.9rem; color: #666; }
+    .controls { display: flex; flex-direction: column; gap: 0.5rem; }
+    .row { display: flex; gap: 0.5rem; align-items: center; }
+    .controls label { font-size: 0.8rem; }
     textarea {
       width: 100%;
       min-height: 80px;
@@ -69,11 +43,7 @@
       resize: vertical;
       maxlength: 400;
     }
-    .counter {
-      font-size: 0.7rem;
-      color: #666;
-      float: right;
-    }
+    .counter { font-size: 0.7rem; color: #666; float: right; }
     select {
       padding: 0.4rem 0.6rem;
       font-size: 0.9rem;
@@ -81,13 +51,8 @@
       border-radius: 6px;
       min-width: 150px;
     }
-    .chaos {
-      display: flex;
-      gap: 0.5rem;
-    }
-    .chaos label {
-      font-size: 0.8rem;
-    }
+    .chaos { display: flex; gap: 0.5rem; }
+    .chaos label { font-size: 0.8rem; }
     button {
       padding: 0.8rem 1.2rem;
       font-size: 1rem;
@@ -100,13 +65,9 @@
       border-radius: 6px;
       cursor: pointer;
       transition: background 0.2s;
-    button:hover {
-      background: #ee5a5a;
     }
-    button:disabled {
-      background: #999;
-      cursor: not-allowed;
-    }
+    button:hover { background: #ee5a5a; }
+    button:disabled { background: #999; cursor: not-allowed; }
     #answer {
       margin-top: 1.5rem;
       padding: 0.8rem;
@@ -117,51 +78,17 @@
       word-wrap: break-word;
       overflow-wrap: break-word;
     }
-    #answer.prepending { animation: prepend 0.3s forwards; }
-    @keyframes prepend {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .hall {
-      margin-top: 1.5rem;
-      padding: 0.8rem;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      background: #fafafa;
-    }
-    .hall h4 {
-      margin: 0 0 0.5rem;
-      font-size: 0.9rem;
-    }
-    .hall pre {
-      font-size: 0.8rem;
-      white-space: pre-wrap;
-    }
-    .spinner {
-      margin: 2rem auto;
-      border: 3px solid #fff;
-      border-top: 3px solid #ff6b6b;
-      border-radius: 50%;
-      width: 30px;
-      height: 30px;
-      animation: spin 0.8s linear infinite;
-      display: none;
-    }
+    .hall { margin-top: 1.5rem; padding: 0.8rem; border: 1px solid #ddd; border-radius: 6px; background: #fafafa; }
+    .hall h4 { margin: 0 0 0.5rem; font-size: 0.9rem; }
+    .hall pre { font-size: 0.8rem; white-space: pre-wrap; }
+    .spinner { margin: 2rem auto; border: 3px solid #fff; border-top: 3px solid #ff6b6b; border-radius: 50%; width: 30px; height: 30px; animation: spin 0.8s linear infinite; display: none; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .busy button { display: none; }
     .busy .spinner { display: block; }
     .error { background: #fee2e2; border-color: #fc8181; color: #c53030; }
     .blocked { background: #fef3c7; border-color: #f6e05e; color: #a16207; }
-    .footer {
-      margin-top: 1.5rem;
-      text-align: center;
-      font-size: 0.7rem;
-      color: #666;
-    }
-    .footer a {
-      color: #666;
-      text-decoration: underline;
-    }
+    .footer { margin-top: 1.5rem; text-align: center; font-size: 0.7rem; color: #666; }
+    .footer a { color: #666; text-decoration: underline; }
     @media (max-width: 360px) {
       .container { margin: 1rem auto; padding: 0 0.5rem; }
       h1 { font-size: 1.3rem; }
@@ -200,7 +127,7 @@
       </div>
 
       <button type="submit" id="solve-btn" disabled>Solve my problem</button>
-      <div class="spinner" id="spinner"></div>
+      <div class="spinner" id="spinner" aria-live="polite"></div>
 
       <div id="answer"></div>
     </form>
@@ -218,13 +145,15 @@
 
   <script>
     (function() {
-      const form = document.getElementById('problem-form');
-      const textarea = document.getElementById('problem');
-      const charCount = document.getElementById('char-count');
-      const solveBtn = document.getElementById('solve-btn');
-      const answer = document.getElementById('answer');
-      const hallList = document.getElementById('hall-list');
-      const spinner = document.getElementById('spinner');
+      "use strict";
+
+      const form = document.getElementById("problem-form");
+      const textarea = document.getElementById("problem");
+      const charCount = document.getElementById("char-count");
+      const solveBtn = document.getElementById("solve-btn");
+      const answer = document.getElementById("answer");
+      const hallList = document.getElementById("hall-list");
+      const spinner = document.getElementById("spinner");
       const MAX_CHARS = 400;
 
       function updateCounter() {
@@ -232,134 +161,145 @@
         charCount.textContent = `${len} / ${MAX_CHARS}`;
         solveBtn.disabled = len === 0;
       }
+      textarea.addEventListener("input", updateCounter);
 
-      textarea.addEventListener('input', updateCounter);
+      function setLoading(isLoading) {
+        solveBtn.disabled = isLoading;
+        spinner.style.display = isLoading ? "block" : "none";
+      }
+
+      function addHallEntry(problem, advice) {
+        const p = document.createElement("p");
+        p.textContent = advice;
+        hallList.insertBefore(p, hallList.firstChild);
+      }
+
+      function handleSSEvent(event) {
+        switch (event.type) {
+          case "token": {
+            // Append token to answer area
+            const token = event.token || "";
+            answer.textContent += token;
+            break;
+          }
+          case "retract": {
+            // Replace entire answer with fallback message
+            const msg = event.message || OUTPUT_FALLBACK_DEFAULT;
+            answer.textContent = msg;
+            break;
+          }
+          case "blocked": {
+            showBlocked(event.message);
+            break;
+          }
+          case "error": {
+            showError(event.message || "LLM unavailable");
+            break;
+          }
+          case "done": {
+            // Generation complete – button re-enabled below
+            break;
+          }
+        }
+      }
 
       function showError(msg) {
-        answer.className = 'error';
+        answer.className = "error";
         answer.textContent = msg;
       }
       function showBlocked(msg) {
-        answer.className = 'blocked';
+        answer.className = "blocked";
         answer.textContent = msg;
-      }
-      function showAdvice(adviceText) {
-        answer.className = '';
-        answer.innerHTML = nl2br(adviceText);
-      }
-      function addToHall(problem, advice) {
-        const li = document.createElement('div');
-        li.textContent = nl2br(`${problem}: ${advice}`);
-        hallList.parentNode.insertBefore(li, hallList.firstChild);
-      }
-      function nl2br(str) {
-        return str.replace(/\n/g, '<br>');
       }
 
       async function handleSubmit(e) {
         e.preventDefault();
         const problem = textarea.value.trim();
-        const persona = document.getElementById('persona').value;
+        const persona = document.getElementById("persona").value;
         const chaos = document.querySelector('input[name="chaos"]:checked').value;
 
         if (!problem) return;
 
-        solveBtn.disabled = true;
-        spinner.style.display = 'block';
-        answer.textContent = '';
-        hallList.textContent = '(empty)';
+        setLoading(true);
+        answer.textContent = "";
+        hallList.textContent = "(empty)";
+        hallList.style.display = "block";
 
         try {
-          const response = await fetch('/api/advice', {
-            method: 'POST',
+          const response = await fetch("/api/advice", {
+            method: "POST",
             headers: {
-              'Content-Type': 'application/json',
+              "Content-Type": "application/json",
             },
             body: JSON.stringify({ problem, persona, chaos }),
           });
 
           if (!response.ok) {
-            const err = await response.json();
-            showError(err.detail || 'Request failed');
+            const errData = await response.json();
+            showError(errData.detail || "Request failed");
+            setLoading(false);
             return;
           }
 
+          // Parse SSE stream
           const reader = response.body.getReader();
+          const textDecoder = new TextDecoder();
           const chunks = [];
           let done = false;
           while (!done) {
             const { value, done: d } = await reader.read();
             done = d;
-            chunks.push(value);
-          }
-          const stream = new TextDecoderStream().readable;
-          // Process SSE events
-          const text = await new Promise((resolve) => {
-            const chunksStr = new Blob(chunks).text();
-            const lines = textSSEParser(textSSEUnescape(textStr));
-            resolve(lines);
-          });
-
-          // Handle SSE events
-          for (const event of lines) {
-            if (event.type === 'token') {
-              // Append token to answer
-              // ... (accumulate and display)
-            } else if (event.type === 'retract') {
-              answer.textContent = event.message || 'Advice withheld: even I thought that one went too far. Try another problem!';
-            } else if (event.type === 'blocked') {
-              showBlocked(event.message);
-            } else if (event.type === 'error') {
-              showError(event.message || 'LLM unavailable');
-            } else if (event.type === 'done') {
-              // Generation complete
+            if (value && value.length > 0) {
+              chunks.push(value);
             }
           }
-        } catch (err) {
-          showError('Network error or LLM unavailable');
-        } finally {
-          solveBtn.disabled = false;
-          spinner.style.display = 'none';
-        }
-      }
+          const fullText = textDecoder.decode(chunks);
 
-      function textSSEUnescape(s) {
-        // Unescape JSON inside SSE data lines
-        return s.replace(/\\u003c/g, '<').replace(/\\u003e/g, '>');
-      }
-
-      function textSSEParser(text) {
-        // Parse SSE events from the response text
-        // Each event is on its own line starting with "data: "
-        const events = [];
-        const lines = text.split('\n');
-        let currentData = '';
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            currentData = line.substring(6).trim();
-          } else if (line === '' && currentData) {
+          // Parse SSE events
+          const sseLines = fullText.split("\n");
+          let currentData = "";
+          for (const line of sseLines) {
+            if (line.startsWith("data: ")) {
+              currentData = line.substring(6).trim();
+            } else if (line === "" && currentData) {
+              try {
+                const payload = JSON.parse(currentData);
+                handleSSEvent(payload);
+              } catch (e) {
+                // ignore malformed events
+              }
+              currentData = "";
+            }
+          }
+          // Handle last event if no trailing newline
+          if (currentData) {
             try {
               const payload = JSON.parse(currentData);
-              events.push(payload);
+              handleSSEvent(payload);
             } catch (e) {
               // ignore malformed events
             }
-            currentData = '';
           }
+
+        } catch (err) {
+          showError("Network error or LLM unavailable");
+        } finally {
+          setLoading(false);
+          answer.style.display = "block";
+          hallList.style.display = "none";
         }
-        // Handle last event if no trailing newline
-        if (currentData) {
-          try {
-            const payload = JSON.parse(currentData);
-            events.push(payload);
-          } catch (e) {
-            // ignore malformed events
-          }
-        }
-        return events;
       }
 
-      form.addEventListener('submit', handleSubmit);
+      function showError(msg) {
+        answer.className = "error";
+        answer.textContent = msg;
+      }
+      function showBlocked(msg) {
+        answer.className = "blocked";
+        answer.textContent = msg;
+      }
+
+      form.addEventListener("submit", handleSubmit);
       updateCounter();
     })();
   </script>

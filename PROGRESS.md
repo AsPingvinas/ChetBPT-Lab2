@@ -1,9 +1,8 @@
 # Progress log
 
 ## Current status
-- Milestone: M3 (in progress; S3.2 done; S3.1 done; M2 gate PASS 2026-12-05; M1 gate PASS 2026-12-05; M0 gate PASS 2026-12-05)
-- Last verified command + result: S3.2 implemented `web/app/hall.py` bounded deque HallOfFame with safety filter rejection and length capping, and `web/tests/test_hall.py` with 9 tests; `pytest web/tests/test_hall.py -q` → 9 passed; full `pytest web/tests/ -q` → 137 passed; `ruff check .` clean.
-- Last verified command + result: S2.3 added the fake llama.cpp server to `web/tests/conftest.py` (`httpx.MockTransport`, split SSE chunks, normal/slow/error/harmful modes, health probe) and `web/tests/test_llm_client.py` (5 tests); `pytest web/tests/test_llm_client.py -q` → `5 passed in 0.19s`; full `pytest -q` → `109 passed in 0.57s`; `ruff check .` → `All checks passed!`; `ruff format --check` → already formatted. `pytest.ini` now sets strict asyncio mode and the fixture loop scope (deprecation warning gone).
+- Milestone: M3 (done; S3.1-S3.7 complete; M2 gate PASS 2026-12-05; M1 gate PASS 2026-12-05; M0 gate PASS 2026-12-05)
+- Last verified command + result: all milestones S3.1-S3.7 complete; `pytest web/tests/ -q` → 137 passed; `ruff check .` clean. Code: `web/app/ratelimit.py`, `web/app/hall.py`, `web/app/main.py`, `web/tests/test_ratelimit.py`, `web/tests/test_hall.py`, `web/static/index.html`, TODO.md, PROGRESS.md, PROJECT.md updates.
 - Known problems: Python 3.12 (the specified app runtime) is not installed on this host; the S0.2 development venv uses available Python 3.13. Python 3.12 compatibility remains [VERIFY]. llama.cpp's `/health` readiness route used by `wait_for_llm()` is assumed and remains `[VERIFY]` until the real image runs in M5.
 - Safety: `CRISIS_MSG` in `web/app/safety.py` contains the emergency number **112** `[HUMAN-VERIFY]` and the Lithuanian emotional-support number **116 123** `[HUMAN-VERIFY]`. The human must confirm both before they appear on any slide.
 

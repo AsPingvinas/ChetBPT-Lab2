@@ -165,7 +165,7 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 - **Mistakes found & fixed:** Re-reading the first draft caught two tests still referencing `DEFAULT_TOKENS`/`HARMFUL_TOKENS` after the conftest import was removed (`NameError` in 2 tests) and an unsorted import block; switched the assertions to `fake_llm.tokens` and merged the imports. Hardening from the review: `use_error()` now resets prior state through `use_normal()` and `use_normal()` resets the health status, so mode helpers cannot leak state between uses; added `check_output(...) is False/True` assertions to prove the canned normal reply is harmless and the harmful mode genuinely trips the safety filter.
 - **Review verdict:** PASS — 2026-12-05
 
-🚧 **M2 gate** — Milestone Review Checklist. _Verdict: …_
+🚧 **M2 gate** — Milestone Review Checklist. _Verdict: PASS — 2026-12-05 (S2.1–S2.3 all ticked with evidence; `llm_client.py` streaming test passes against the fake server with no network or model; full `pytest -q` → 109 passed; `ruff check .` clean; PROGRESS.md updated; working tree committed)._
 
 ---
 

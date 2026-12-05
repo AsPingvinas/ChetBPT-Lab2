@@ -132,7 +132,7 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 - **Mistakes found & fixed:** Review found the unknown-persona test only checked the default persona in the error text; strengthened it to require every supported persona name, then re-ran the suite. No functional defects. Checklist checked: correct vs §6.5 (structure/persona/chaos/rules), verified failure case through the `ValueError` paths (chaos 0/4/string), edge cases, safety (few-shot harmless, rules forbid dangerous topics), security (constants only, no secrets/eval), quality (docstrings/type hints), scope (only `test_prompts.py`), cost (none), regression (61 passed, ruff clean), full diff read line by line.
 - **Review verdict:** PASS — 2026-12-05
 
-🚧 **M1 gate** — Milestone Review Checklist. _Verdict: …_
+🚧 **M1 gate** — Milestone Review Checklist. _Verdict: PASS — 2026-12-05 (S1.1–S1.5 all ticked with evidence + PASS; `pytest web/tests/test_safety.py web/tests/test_prompts.py -q` → 61 passed; full `pytest -q` → 61 passed; `ruff check .` clean; §6.6 table fully covered; PROGRESS.md updated; working tree clean after the milestone commit)._
 
 ---
 

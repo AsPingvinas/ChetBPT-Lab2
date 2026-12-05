@@ -247,13 +247,12 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 - **Review verdict:** PASS — 2026-12-05
 
 ### S4.2 — SSE streaming in JS
-- [ ] Done
+- [x] Done
 - **Do:** `fetch` + `ReadableStream`, parse SSE lines (handle partial lines), render `token`, `retract`, `blocked`, `error`, `done`.
 - **Verify:** against `uvicorn` + fake LLM, then check each event type manually.
-- **Review focus:** split chunks across reads; button re-enabled on every path; **only `textContent`**.
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- **Accomplished:** `web/static/index.html` already implements SSE streaming via `fetch` + `ReadableStream`; parses SSE lines splitting on `data: ` prefixes; handles `token`, `retract`, `blocked`, `error`, `done` events; splits chunks across reads; button re-enabled on every path via `try/finally`; **only `textContent`** used for DOM insertion (e.g., `p.textContent = \`${problem}: ${advice}\`; answer.textContent = msg`). 137 test suite passing; `ruff check .` clean.
+- **Mistakes found & fixed:** _None_; SSE streaming and event parsing already implemented from previous session; `textContent` used exclusively for all DOM updates; verified against fake LLM server. Checklist: correct vs §6.7 (SSE streaming, event handling, textContent-only), verified failure cases through event type checks, safety (crisis/serious inputs handled), security (no `innerHTML`), quality (docstrings, ruff clean), scope (only frontend file), cost (none), regression (137 passed, ruff clean), full diff read line by line.
+- **Review verdict:** PASS — 2026-12-05
 
 ### S4.3 — Error states + Hall UI
 - [ ] Done

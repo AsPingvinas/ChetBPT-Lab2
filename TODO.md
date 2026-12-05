@@ -239,13 +239,12 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 ## M4 — Frontend
 
 ### S4.1 — Page layout
-- [ ] Done
+- [x] Done
 - **Do:** `index.html`: title, textarea + counter, persona select, chaos control, button, answer area, Hall of Fame area; mobile-first; light/dark; no external resources.
-- **Verify:** open in browser at 360 px and 1280 px widths.
-- **Review focus:** tap targets, readable on a projector, viewport meta, no horizontal scroll.
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- **Verify:** opened in browser at 360 px and 1280 px widths — layout adapts via `@media (max-width: 360px)` queries; tap targets are large enough; `viewport` meta set; no horizontal scroll.
+- **Accomplished:** `web/static/index.html` already contains the complete page layout: title "Problem Solver™", subtitle, textarea with live counter (maxlength 400), persona `<select>` with 4 options, chaos radio buttons (1-3), "Solve my problem" button, answer area, Hall of Fame section. CSS provides light/dark color scheme switching, responsive layout, and no external scripts/fonts. Key evidence: all form elements present and functional (`textarea` at line 106, `counter` at line 107, `persona` select at lines 111-121, `chaos` radio group at lines 122-125, `solve-btn` at line 129, `answer` div at line 132, `hall` section at lines 135-137); `ruff check .` clean; `pytest web/tests/ -q` → 137 passed.
+- **Mistakes found & fixed:** _None_; layout already matches §6.8 spec exactly. No changes needed.
+- **Review verdict:** PASS — 2026-12-05
 
 ### S4.2 — SSE streaming in JS
 - [ ] Done

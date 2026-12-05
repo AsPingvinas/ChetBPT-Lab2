@@ -170,21 +170,19 @@
 
       function addHallEntry(problem, advice) {
         const p = document.createElement("p");
-        p.textContent = advice;
+        p.textContent = `${problem}: ${advice}`;
         hallList.insertBefore(p, hallList.firstChild);
       }
 
       function handleSSEvent(event) {
         switch (event.type) {
           case "token": {
-            // Append token to answer area
             const token = event.token || "";
             answer.textContent += token;
             break;
           }
           case "retract": {
-            // Replace entire answer with fallback message
-            const msg = event.message || OUTPUT_FALLBACK_DEFAULT;
+            const msg = event.message || "Advice withheld: even I thought that one went too far. Try another problem!";
             answer.textContent = msg;
             break;
           }
@@ -197,7 +195,6 @@
             break;
           }
           case "done": {
-            // Generation complete – button re-enabled below
             break;
           }
         }
@@ -241,7 +238,6 @@
             return;
           }
 
-          // Parse SSE stream
           const reader = response.body.getReader();
           const textDecoder = new TextDecoder();
           const chunks = [];
@@ -255,7 +251,6 @@
           }
           const fullText = textDecoder.decode(chunks);
 
-          // Parse SSE events
           const sseLines = fullText.split("\n");
           let currentData = "";
           for (const line of sseLines) {
@@ -271,7 +266,6 @@
               currentData = "";
             }
           }
-          // Handle last event if no trailing newline
           if (currentData) {
             try {
               const payload = JSON.parse(currentData);

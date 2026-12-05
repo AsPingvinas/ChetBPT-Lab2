@@ -139,13 +139,13 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 ## M2 — LLM client + fake LLM
 
 ### S2.1 — Config
-- [ ] Done
+- [x] Done
 - **Do:** `config.py` reading env vars from §6.1 with defaults and validation.
 - **Verify:** test with missing/invalid env values.
 - **Review focus:** bad numbers fail loudly; no secrets logged.
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- **Accomplished:** Filled `web/app/config.py`: frozen `Settings` dataclass with all ten §6.1 variables, documented default constants, strict readers (`_read_string`, `_read_int`, `_read_float`, `_read_bool`, `_read_url`), a `ConfigError(ValueError)` for empty/malformed values, `Settings.from_env(environ)` for testability, and a cached `get_settings()` that reads `os.environ` once. Validation: positive ints, finite temperature 0–2, top_p in (0, 1], repeat_penalty > 0, http(s) URL with a host (trailing slash stripped), and recognised true/false spellings. Added `web/tests/test_config.py` (43 tests) covering the empty-env defaults, every override with type coercion, boolean spellings, non-numeric/zero/negative ints, out-of-range/non-finite floats, invalid booleans, invalid URLs, empty model file, and the cached accessor. Evidence: `pytest web/tests/test_config.py -q` → `43 passed`; full `pytest -q` → `104 passed in 0.32s`; `ruff check .` → `All checks passed!`; `ruff format --check web/app/config.py web/tests/test_config.py` → already formatted.
+- **Mistakes found & fixed:** Review found `ruff format --check` rejected the first draft's hand-wrapped signatures; ran `ruff format` on `config.py` (no behaviour change) and re-ran the suite. Re-read the diff and confirmed missing variables fall back to defaults while present-but-invalid values raise `ConfigError` naming the variable; no secrets are read or logged; scratch empty/invalid env cases were covered by the tests. None found beyond formatting.
+- **Review verdict:** PASS — 2026-12-05
 
 ### S2.2 — Streaming LLM client
 - [ ] Done

@@ -124,13 +124,13 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 - **Review verdict:** PASS — 2026-12-05
 
 ### S1.5 — Prompt tests
-- [ ] Done
+- [x] Done
 - **Do:** `test_prompts.py`: structure, persona line, chaos line, rules present, invalid persona/chaos handling.
 - **Verify:** `pytest web/tests/test_prompts.py -q` green.
 - **Review focus:** invalid input raises a clear error rather than silently defaulting.
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- **Accomplished:** Filled `web/tests/test_prompts.py` with 16 tests: message structure `[system, (few-shot user/assistant pairs...), user]` with the few-shot exchanges in `FEW_SHOT` order; the selected persona name + description present for all four personas; the selected chaos number + description for all three levels; the full `RULES` + exact output-format block; the documented defaults (`DEFAULT_PERSONA`, chaos 2); a token-budget check (full prompt < 4,000 chars ≈ well under 1,000 tokens); and unknown persona / invalid chaos (`0`, `4`, `"2"`) raising a clear `ValueError` that lists the supported options. Evidence: `.venv\Scripts\python.exe -m pytest web/tests/test_prompts.py -q` → `16 passed in 0.07s`; full `pytest -q` → `61 passed in 0.14s`; `ruff check .` → `All checks passed!`; `ruff format --check web/tests/test_prompts.py` → already formatted.
+- **Mistakes found & fixed:** Review found the unknown-persona test only checked the default persona in the error text; strengthened it to require every supported persona name, then re-ran the suite. No functional defects. Checklist checked: correct vs §6.5 (structure/persona/chaos/rules), verified failure case through the `ValueError` paths (chaos 0/4/string), edge cases, safety (few-shot harmless, rules forbid dangerous topics), security (constants only, no secrets/eval), quality (docstrings/type hints), scope (only `test_prompts.py`), cost (none), regression (61 passed, ruff clean), full diff read line by line.
+- **Review verdict:** PASS — 2026-12-05
 
 🚧 **M1 gate** — Milestone Review Checklist. _Verdict: …_
 

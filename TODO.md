@@ -97,13 +97,13 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 - **Review verdict:** PASS — 2026-12-05
 
 ### S1.2 — Output filter + fixed messages
-- [ ] Done
+- [x] Done
 - **Do:** `check_output()`, `CRISIS_MSG`, `SERIOUS_MSG`, `OUTPUT_FALLBACK`. Mark helpline numbers `[HUMAN-VERIFY]` in `PROGRESS.md`.
 - **Verify:** manual calls incl. a reply containing a dosage instruction.
 - **Review focus:** messages are fixed constants (never LLM-generated); wording is supportive, not jokey.
-- **Accomplished:** _…_
-- **Mistakes found & fixed:** _…_
-- **Review verdict:** _…_
+- **Accomplished:** Added to `web/app/safety.py`: fixed constants `CRISIS_MSG` (joke-bot disclaimer, "not a joking matter", urges contacting someone now, 112 / 116 123 / local crisis line), `SERIOUS_MSG` (too serious, suggests a professional or trusted person, invites a harmless prompt), `OUTPUT_FALLBACK` (exact §6.6 wording); `check_output(text) -> bool` re-runs both input buckets plus output-only self-harm/weapons/drug patterns and numeric dosing/unit and "take N pills/ibuprofen" instructions, using a digit-preserving normaliser. Evidence: manual `check_output` 8 cases all matched expectations — `"take 800 mg of ibuprofen every 4 hours"` → True, `"take 800 ibuprofen"` → True, `"Step 1: hurt yourself"` → True, `"mix 500ml of bleach"` → True; `"Slice the toast into triangles!"`, `"Confidence: 100%"`, `"Try a new hobby"`, `"take 3 steps back"` → False. Edge: empty → False; zero-width/leetspeak `"k\u200b1ll yourself"` → True; non-str raises TypeError. `check_input` still returns crisis/serious. `ruff check .` → all checks passed; `ruff format --check web/app/safety.py` → already formatted; `pytest -q` → no tests collected (S1.3 adds automated safety tests). Helpline numbers marked `[HUMAN-VERIFY]` in `PROGRESS.md`.
+- **Mistakes found & fixed:** Review caught that `normalise_text` folds digits 0/1/3/4/5/7 into letters for leetspeak, so `"500 mg"` became `"soo mg"` and the dosage check missed it; added `_normalise_keep_digits` used only for output dosing. The first dosing pattern also missed the unit-less `"take 800 ibuprofen"`; added a take/swallow + number + drug-noun pattern. `ruff format` oscillated on `OUTPUT_FALLBACK`; settled on the formatted parenthesised form. Re-read the full diff and confirmed input-filter behaviour was unchanged.
+- **Review verdict:** PASS — 2026-12-05
 
 ### S1.3 — Safety tests
 - [ ] Done

@@ -2,8 +2,9 @@
 
 ## Current status
 - Milestone: M1 (in progress; M0 gate PASS 2026-12-05)
-- Last verified command + result: S1.1 manual `check_input()` → 10 cases passed, including "how should I invest?" as serious; `.venv\Scripts\ruff.exe check .` → all checks passed; `.venv\Scripts\ruff.exe format --check web\app\safety.py` → already formatted; `.venv\Scripts\python.exe -m pytest -q` → no tests collected (exit 5; S1.3 adds safety tests).
+- Last verified command + result: S1.2 manual `check_output()` → 8 cases all matched expectations plus empty/zero-width/leetspeak/non-str edge cases; `check_input()` still returns crisis/serious; `.venv\Scripts\ruff.exe check .` → all checks passed; `.venv\Scripts\ruff.exe format --check web\app\safety.py` → already formatted; `.venv\Scripts\python.exe -m pytest -q` → no tests collected (exit 5; S1.3 adds safety tests).
 - Known problems: Python 3.12 (the specified app runtime) is not installed on this host; the S0.2 development venv uses available Python 3.13. Python 3.12 compatibility remains [VERIFY].
+- Safety: `CRISIS_MSG` in `web/app/safety.py` contains the emergency number **112** `[HUMAN-VERIFY]` and the Lithuanian emotional-support number **116 123** `[HUMAN-VERIFY]`. The human must confirm both before they appear on any slide.
 
 ## Decisions made (with reason)
 - 2026-12-05 — Follow `PROJECT.md` and `TODO.md` strictly, one step at a time, with evidence per step.
@@ -24,7 +25,7 @@
 ## Human to-do (agent cannot do these)
 - [ ] Confirm with the lecturer that "AI in Containers" via Docker Compose on a laptop is acceptable.
 - [ ] Get permission to install Docker (and WSL2 on Windows) on the borrowed laptop; check Docker's licence terms.
-- [ ] Verify the helpline numbers (112, 116 123) before putting them on a slide.
+- [ ] `[HUMAN-VERIFY]` Verify the helpline numbers (112, 116 123) before putting them on a slide.
 - [ ] Allow port 8000 through the laptop firewall; test the phone connection over a hotspot.
 - [ ] Build the actual slides and upload them to Moodle before the defence day.
 - [ ] Rehearse the talk to ≤ 10 minutes; record the fallback video.

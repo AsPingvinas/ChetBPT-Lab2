@@ -1,13 +1,14 @@
 # Progress log
 
 ## Current status
-- Milestone: M0 (in progress)
+- Milestone: M1 (in progress; M0 gate PASS 2026-12-05)
 - Last verified command + result: S1.1 manual `check_input()` run (crisis/serious/allowed examples all correct, incl. leetspeak, zero-width chars, Lithuanian stems); `.venv\Scripts\ruff.exe check .` → all checks passed; `.venv\Scripts\ruff.exe format --check web\app\safety.py` → already formatted; `.venv\Scripts\python.exe -m pytest -q` → no tests collected yet (S1.3 adds safety tests).
 - Known problems: Python 3.12 (the specified app runtime) is not installed on this host; the S0.2 development venv uses available Python 3.13. Python 3.12 compatibility remains [VERIFY].
 
 ## Decisions made (with reason)
 - 2026-12-05 — Follow `PROJECT.md` and `TODO.md` strictly, one step at a time, with evidence per step.
 - 2026-12-05 — Used the available Python 3.13 only for the local development venv because Python 3.12 is not installed; the specified Python 3.12 runtime decision is unchanged.
+- 2026-12-05 — Completed the overdue M0 gate after S1.1: the §5 layout is tracked, S0.1/S0.2 have PASS evidence, lint is clean, and `pytest -q` runs (0 tests until S1.3).
 
 ## Corrections to PROJECT.md (tool flags, names, versions)
 - None yet.

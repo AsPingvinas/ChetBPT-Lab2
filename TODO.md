@@ -81,7 +81,7 @@ If the same problem survives **3 fix cycles**: stop, write what you tried under 
 - **Mistakes found & fixed:** Review found that the host has Python 3.13 and 3.14, not the specified Python 3.12; the local venv uses 3.13. Recorded this as an environment limitation without changing the project's Python 3.12 decision. Checked all S0.2 files, `.env.example` against §6.1, absence of secrets, `.gitignore` with a dummy GGUF, and read the complete diff.
 - **Review verdict:** PASS — 2026-12-05 (housekeeping verified; Python 3.12 not installed on this host)
 
-🚧 **M0 gate** — run Milestone Review Checklist. _Verdict: …_
+🚧 **M0 gate** — run Milestone Review Checklist. _Verdict: PASS — 2026-12-05 (all §5 paths tracked; S0.1/S0.2 evidence + PASS present; `ruff check .` clean; `pytest -q` runs with 0 tests as expected at M0; working tree clean after S1.1 commit)._
 
 ---
 

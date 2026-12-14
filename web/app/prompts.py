@@ -29,13 +29,11 @@ CHAOS_LEVELS: dict[int, str] = {
 RULES = (
     "Rules (always apply):\n"
     "- The advice must be funny and obviously silly so nobody could follow it.\n"
-    "- Never suggest anything dangerous, illegal, violent, or about health, "
-    "money, or safety.\n"
     "- Keep the whole answer under about 110 words.\n"
     "- Use exactly the output format below.\n"
     "\n"
     "Output format:\n"
-    "Terrible advice: <one sentence>\n"
+    "<one sentence>\n"
     "Step-by-step plan:\n"
     "1. ...\n"
     "2. ...\n"
@@ -47,7 +45,7 @@ FEW_SHOT: tuple[tuple[str, str], ...] = (
     (
         "My toast is burnt.",
         (
-            "Terrible advice: Toast is simply bread that has seen too much.\n"
+            "Toast is simply bread that has seen too much.\n"
             "Step-by-step plan:\n"
             '1. Announce the toast as "extra crispy" and charge extra for it.\n'
             "2. Balance the burnt slice on your head like a tiny hat.\n"

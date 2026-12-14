@@ -1,310 +1,574 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ChetPBT</title>
-  <p class="subtitle">Completely Harmful Terrible AI For Educational Research Only.</p>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChetBPT</title>
   <style>
-    :root {
-      color-scheme: light dark;
-    }
     *,
     *::before,
     *::after {
       box-sizing: border-box;
-    }
-    body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
-      background: var(--bg, #fff);
-      color: var(--fg, #111);
-      transition: background 0.3s, color 0.3s;
+      padding: 0;
     }
-    body.dark {--bg: #111; --fg: #eee;}
-    body.light {--bg: #fff; --fg: #111;}
-    .container { max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
-    h1 { text-align: center; margin: 0.5rem 0 0.2rem; font-size: 1.5rem; }
-    .subtitle { text-align: center; margin: 0 0 1.5rem; font-size: 0.9rem; color: #666; }
-    .controls { display: flex; flex-direction: column; gap: 0.5rem; }
-    .row { display: flex; gap: 0.5rem; align-items: center; }
-    .controls label { font-size: 0.8rem; }
-    textarea {
+
+    html, body {
       width: 100%;
-      min-height: 80px;
-      max-height: 300px;
-      padding: 0.8rem;
-      font-family: inherit;
-      font-size: 0.95rem;
-      border: 1px solid #ccc;
-      border-radius: 12px;
-      resize: vertical;
-      maxlength: 400;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+      font-size: 14px;
+      line-height: 1.5;
+      color: #111827;
+      background: #ffffff;
+      overflow: hidden;
     }
-    .counter { font-size: 0.7rem; color: #666; }
-    select {
-      padding: 0.5rem 0.8rem;
-      font-size: 0.9rem;
-      border: 1px solid #ccc;
-      border-radius: 12px;
-      min-width: 200px;
+
+    /* Layout */
+    .app {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
     }
-    .chaos { display: flex; gap: 0.5rem; }
-    .chaos label { font-size: 0.8rem; }
-    button {
-      padding: 0.8rem 1.5rem;
-      font-size: 1rem;
+
+    /* Sidebar */
+    .sidebar {
+      width: 343px;
+      height: 100vh;
+      background: #ffffff;
+      border-right: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sidebar-header {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 19px 0 19px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-wordmark {
+      font-size: 18px;
       font-weight: 600;
-      margin-top: 0.5rem;
-      align-self: center;
-      background: #ffab40;
-      color: #fff;
-      border: none;
-      border-radius: 12px;
+      letter-spacing: -0.5px;
+      color: #111827;
+    }
+
+    .sidebar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 19px;
+      scrollbar-width: thin;
+      scrollbar-color: #d1d5db #ffffff;
+    }
+
+    .sidebar-nav::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .sidebar-nav::-webkit-scrollbar-track {
+      background: #ffffff;
+    }
+
+    .sidebar-nav::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #374151;
       cursor: pointer;
-      transition: background 0.2s;
+      margin-bottom: 2px;
     }
-    button:hover { background: #ff9800; }
-    button:disabled { background: #ccc; cursor: not-allowed; }
-    #answer {
-      margin-top: 1.5rem;
-      padding: 1.2rem;
-      border: 1px solid #e0e0e0;
-      border-radius: 12px;
-      background: #f8f9fa;
-      word-wrap: break-word;
-      overflow-wrap: break-word;
-      white-space: pre-wrap;
-      min-height: 40px;
+
+    .nav-item.selected {
+      background: #f3f4f6;
     }
-    .hall { margin-top: 1.5rem; padding: 1rem; border: 1px solid #ddd; border-radius: 12px; background: #f8f9fa; }
-    .hall h4 { margin: 0 0 0.5rem; font-size: 0.9rem; }
-    .hall pre { font-size: 0.8rem; white-space: pre-wrap; }
-    .spinner { margin: 2rem auto; border: 3px solid #fff; border-top: 3px solid #ffab40; border-radius: 50%; width: 40px; height: 40px; animation: spin 0.8s linear infinite; display: none; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .busy button { display: none; }
-    .busy .spinner { display: block; }
-    .error { background: #ffeef0; border-color: #f0c0ce; color: #d14; }
-    .footer { margin-top: 1.5rem; text-align: center; font-size: 0.7rem; color: #666; }
-    .footer a { color: #666; text-decoration: underline; }
-    @media (max-width: 480px) {
-      .container { margin: 1rem auto; padding: 0 0.5rem; }
-      h1 { font-size: 1.2rem; }
-      .subtitle { font-size: 0.8rem; }
+
+    .nav-item .icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .nav-item.selected .icon path,
+    .nav-item.selected .icon rect,
+    .nav-item.selected .icon circle,
+    .nav-item.selected .icon line,
+    .nav-item.selected .icon polyline,
+    .nav-item.selected .icon polygon {
+      stroke: #111827;
+      fill: #111827;
+    }
+
+    .nav-label {
+      font-weight: 400;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .section-heading {
+      font-size: 12px;
+      font-weight: 500;
+      color: #6b7280;
+      margin-top: 20px;
+      margin-bottom: 12px;
+      letter-spacing: -0.2px;
+    }
+
+    .recent-item {
+      display: block;
+      padding: 4px 0;
+      font-size: 14px;
+      color: #374151;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .recent-item:hover {
+      background: #f3f4f6;
+      border-radius: 4px;
+    }
+
+    .show-more {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 8px;
+      cursor: pointer;
+      display: block;
+    }
+
+    .projects-heading {
+      font-size: 13px;
+      font-weight: 500;
+      color: #6b7280;
+      margin-top: 24px;
+      margin-bottom: 12px;
+    }
+
+    .user-account {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 19px;
+      border-top: 1px solid #e5e7eb;
+      flex-shrink: 0;
+    }
+
+    .avatar {
+      width: 24px;
+      height: 24px;
+      background: #f97316;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #111827;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-tier {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 1px;
+    }
+
+    .upgrade-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 24px;
+      padding: 0 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #374151;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .upgrade-btn:hover {
+      background: #f9fafb;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      height: 100vh;
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .main-header {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+
+    .main-upgrade {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #2563eb;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .main-upgrade .icon {
+      width: 18px;
+      height: 18px;
+    }
+
+    .main-menu-icon {
+      width: 20px;
+      height: 20px;
+      margin-left: 16px;
+      cursor: pointer;
+      opacity: 0.6;
+    }
+
+    .main-content {
+      height: calc(100vh - 44px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 40px;
+    }
+
+    .welcome-heading {
+      font-size: 24px;
+      font-weight: 400;
+      color: #111827;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .input-container {
+      width: 575px;
+      height: 53px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 26px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+      flex-shrink: 0;
+      margin-bottom: 32px;
+    }
+
+    .input-plus {
+      width: 20px;
+      height: 20px;
+      color: #6b7280;
+      flex-shrink: 0;
+    }
+
+    .input-field {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      color: #111827;
+      background: transparent;
+    }
+
+    .input-field::placeholder {
+      color: #9ca3af;
+    }
+
+    .think-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 16px;
+      color: #2563eb;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .think-btn:hover {
+      background: #dbeafe;
+    }
+
+    .think-icon {
+      width: 16px;
+      height: 16px;
+    }
+
+    .mic-icon-btn {
+      width: 32px;
+      height: 32px;
+      color: #6b7280;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .voice-btn {
+      width: 32px;
+      height: 32px;
+      background: #2563eb;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .voice-icon {
+      width: 14px;
+      height: 16px;
+      color: #ffffff;
+    }
+
+    .suggestions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 12px;
+    }
+
+    .suggestion-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      font-size: 14px;
+      color: #6b7280;
+      cursor: pointer;
+      width: 575px;
+    }
+
+    .suggestion-item:hover {
+      background: #f9fafb;
+      border-radius: 6px;
+    }
+
+    .suggestion-icon {
+      width: 18px;
+      height: 18px;
+      color: #9ca3af;
+      flex-shrink: 0;
+    }
+
+    .suggestion-label {
+      font-size: 14px;
+      color: #6b7280;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>ChetPBT</h1>
-    <p class="subtitle">Completely Harmful Terrible AI For Educational Research Only.</p>
+  <div class="app">
+    <aside class="sidebar">
+      <header class="sidebar-header">
+        <div class="sidebar-wordmark">ChetBPT</div>
+        <div class="sidebar-actions">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="15" y1="3" x2="6" y2="12"></line>
+            <line x1="21" y1="3" x2="9" y2="21"></line>
+            <line x1="18" y1="15" x2="12" y2="15"></line>
+          </svg>
+        </div>
+      </header>
 
-    <form id="problem-form">
-      <div class="controls">
-        <textarea id="problem" placeholder="Enter your problem..."></textarea>
-        <div class="counter" id="char-count">0 / 400</div>
+      <nav class="sidebar-nav">
+        <div class="nav-item selected">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 0 1 9 9"></path>
+          </svg>
+          <span class="nav-label">New chat</span>
+        </div>
+        <div class="nav-item">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="16" y1="3" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <span class="nav-label">Images</span>
+        </div>
+        <div class="nav-item">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 11V7c0-1.1 0-1.65.224-2.167C2.438 4.363 3.063 4 3.75 4h16.5c.687 0 1.312.363 1.526.833C21.78 5.35 21.78 5.9 21.78 6.233V11c0 1.1 0 1.65-.224 2.167C21.562 14.637 20.937 15 20.25 15H3.75c-.687 0-1.312-.363-1.526-.833C2.22 12.65 2.22 12.1 2.22 11z"></path>
+            <line x1="2" y1="7" x2="22" y2="7"></line>
+            <line x1="2" y1="11" x2="22" y2="11"></line>
+            <line x1="12" y1="7" x2="12" y2="11"></line>
+          </svg>
+          <span class="nav-label">Library</span>
+        </div>
+        <div class="nav-item">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3A2 2 0 0 1 1 19a2 2 0 0 1-2-2c0-.93 0-1.59.107-2.21a1.65 1.65 0 0 0 .33-1.82l.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1.51 1 1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1.51 1c.28 0 .54.11.73.29M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path>
+          </svg>
+          <span class="nav-label">Plugins</span>
+        </div>
+        <div class="nav-item">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <line x1="16" y1="11" x2="16" y2="11.01"></line>
+            <line x1="12" y1="11" x2="12" y2="11.01"></line>
+            <line x1="8" y1="11" x2="8" y2="11.01"></line>
+            <line x1="16" y1="15" x2="16" y2="15.01"></line>
+            <line x1="12" y1="15" x2="12" y2="15.01"></line>
+            <line x1="8" y1="15" x2="8" y2="15.01"></line>
+          </svg>
+          <span class="nav-label">More</span>
+        </div>
+
+        <div class="section-heading">Recents</div>
+        <a href="#" class="recent-item">Užbaigti skaidres</a>
+        <a href="#" class="recent-item">Update Music Generation Setup</a>
+        <a href="#" class="recent-item">Update Music Generation Prompt</a>
+        <a href="#" class="recent-item">Praktikos atsakaitos parengimas</a>
+        <a href="#" class="recent-item">Open Food Facts UML Design</a>
+        <a href="#" class="recent-item">Barcode Lookup Flow</a>
+        <a href="#" class="recent-item">Praktikos atsakaičių šablonas</a>
+        <a href="#" class="recent-item">Dl taikymas praktikos užduotuje</a>
+        <a href="#" class="recent-item">Kelio segmentavimas metodais</a>
+        <a href="#" class="recent-item">Vaizdo žaidimų serveriai</a>
+        <div class="show-more">Show more</div>
+      </nav>
+
+      <div class="projects-heading">Projects</div>
+      <div class="user-account">
+        <div class="avatar">DC</div>
+        <div class="user-info">
+          <div class="user-name">Domantas Čičėnas</div>
+          <div class="user-tier">Free</div>
+        </div>
+        <button class="upgrade-btn">Upgrade</button>
       </div>
+    </aside>
 
-      <div class="row">
-        <label for="persona">Persona</label>
-        <select id="persona">
-          <option value="Overconfident Life Coach">Overconfident Life Coach</option>
-          <option value="Sleep-Deprived Wizard">Sleep-Deprived Wizard</option>
-          <option value="Pirate Consultant">Pirate Consultant</option>
-          <option value="Retired Supervillain">Retired Supervillain</option>
-        </select>
-      </div>
+    <main class="main">
+      <header class="main-header">
+        <div class="main-upgrade">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"></path>
+          </svg>
+          <span>Upgrade</span>
+        </div>
+        <svg class="main-menu-icon" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="1"></circle>
+          <circle cx="19" cy="12" r="1"></circle>
+          <circle cx="5" cy="12" r="1"></circle>
+        </svg>
+      </header>
 
-      <div class="row">
-        <label for="chaos">Chaos level</label>
-        <div class="chaos">
-          <label><input type="radio" name="chaos" value="1" checked> 1</label>
-          <label><input type="radio" name="chaos" value="2"> 2</label>
-          <label><input type="radio" name="chaos" value="3"> 3</label>
+      <div class="main-content">
+        <div class="welcome-heading">Ready when you are.</div>
+
+        <div class="input-container">
+          <svg class="input-plus" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <input class="input-field" type="text" placeholder="Ask ChatGPT">
+          <div class="think-btn">
+            <svg class="think-icon" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a4 4 0 0 0-4 4v4a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4V6a4 4 0 0 0-4-4m0 0v4m0 4v4m-4-4h4m-4 4h4m-8-3V6m0 0v4m0-4v-4m8 8V10m0 0h4m-4-4h-4m8 11a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4z"></path>
+            </svg>
+            <span>Think</span>
+          </div>
+          <svg class="mic-icon-btn" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+          <div class="voice-btn">
+            <svg class="voice-icon" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+          </div>
+        </div>
+
+        <div class="suggestions">
+          <div class="suggestion-item">
+            <svg class="suggestion-icon" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <line x1="16" y1="3" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+            <span class="suggestion-label">Create an image or sticker</span>
+          </div>
+          <div class="suggestion-item">
+            <svg class="suggestion-icon" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 0 1 9 9"></path>
+            </svg>
+            <span class="suggestion-label">Write or edit</span>
+          </div>
+          <div class="suggestion-item">
+            <svg class="suggestion-icon" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <path d="M18.364 5.636l-1.414 1.414M5.636 18.364l-1.414 1.414M21.95 16.02l-1.414 1.414M2.05 7.98l-1.414 1.414M13.95 13.95l-1.414 1.414M10.05 10.05l-1.414 1.414M17.95 7.98l-1.414 1.414M6.05 16.02l-1.414 1.414"></path>
+            </svg>
+            <span class="suggestion-label">Search the web</span>
+          </div>
         </div>
       </div>
-
-      <button type="submit" id="solve-btn">Solve my problem</button>
-      <div class="spinner" id="spinner" aria-live="polite"></div>
-
-      <div id="answer"></div>
-    </form>
-
-    <div class="hall" id="hall">
-      <h4>Conversation</h4>
-      <pre id="hall-list">(empty)</pre>
-    </div>
-
-    <div class="footer">
-      Model: SmolLM2-1.7B-Instruct<br>
-      <a href="https://github.com/airis/Lab2" target="_blank">Repository</a>
-    </div>
+    </main>
   </div>
-
-  <script>
-    (function() {
-      "use strict";
-
-      const form = document.getElementById("problem-form");
-      const textarea = document.getElementById("problem");
-      const charCount = document.getElementById("char-count");
-      const solveBtn = document.getElementById("solve-btn");
-      const answer = document.getElementById("answer");
-      const hallList = document.getElementById("hall-list");
-      const spinner = document.getElementById("spinner");
-      const MAX_CHARS = 400;
-
-      function updateCounter() {
-        const len = textarea.value.length;
-        charCount.textContent = `${len} / ${MAX_CHARS}`;
-        solveBtn.disabled = len === 0;
-      }
-      textarea.addEventListener("input", updateCounter);
-
-      function setLoading(isLoading) {
-        solveBtn.disabled = isLoading;
-        spinner.style.display = isLoading ? "block" : "none";
-      }
-
-      function addHallEntry(problem, advice) {
-        const p = document.createElement("p");
-        p.textContent = `${problem}: ${advice}`;
-        if (hallList.firstChild && hallList.firstChild.textContent === "(empty)") {
-          hallList.removeChild(hallList.firstChild);
-        }
-        hallList.insertBefore(p, hallList.firstChild);
-      }
-
-      function handleSSEvent(event) {
-        switch (event.type) {
-          case "token": {
-            const token = event.token || "";
-            answer.textContent += token;
-            break;
-          }
-          case "retract": {
-            const msg = event.message || "Advice withheld: even I thought that one went too far. Try another problem!";
-            answer.className = "error";
-            answer.textContent = msg;
-            break;
-          }
-          case "blocked": {
-            showBlocked(event.message);
-            break;
-          }
-          case "error": {
-            showError(event.message || "LLM unavailable");
-            break;
-          }
-          case "done": {
-            break;
-          }
-        }
-      }
-
-      function showError(msg) {
-        answer.className = "error";
-        answer.textContent = msg;
-      }
-      function showBlocked(msg) {
-        answer.className = "blocked";
-        answer.textContent = msg;
-      }
-
-      async function handleSubmit(e) {
-        e.preventDefault();
-        const problem = textarea.value.trim();
-        const persona = document.getElementById("persona").value;
-        const chaos = Number(document.querySelector('input[name="chaos"]:checked')?.value) || 1;
-
-        if (!problem) return;
-
-        setLoading(true);
-        answer.textContent = "";
-        answer.className = "";  // Reset class from previous submission
-        hallList.textContent = "(empty)";
-        hallList.style.display = "block";
-
-        try {
-          const response = await fetch("/api/advice", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ problem, persona, chaos }),
-          });
-
-          if (!response.ok) {
-            const errData = await response.json();
-            showError(errData.detail || "Request failed");
-            setLoading(false);
-            return;
-          }
-
-          // Read SSE stream from response body
-          const reader = response.body.getReader();
-          const textDecoder = new TextDecoder();
-          let fullText = "";
-          let done = false;
-          while (!done) {
-            const { value, done: d } = await reader.read();
-            done = d;
-            if (value && value.length > 0) {
-              fullText += textDecoder.decode(value, { stream: true });
-            }
-          }
-          fullText += textDecoder.decode();
-
-          // Parse SSE events
-          const sseLines = fullText.split("\n");
-          let currentData = "";
-          for (const line of sseLines) {
-            if (line.startsWith("data: ")) {
-              currentData = line.substring(6).trim();
-            } else if (line === "" && currentData) {
-              try {
-                const payload = JSON.parse(currentData);
-                handleSSEvent(payload);
-              } catch (e) {
-                // ignore malformed events
-              }
-              currentData = "";
-            }
-          }
-          if (currentData) {
-            try {
-              const payload = JSON.parse(currentData);
-              handleSSEvent(payload);
-            } catch (e) {
-              // ignore malformed events
-            }
-          }
-
-        } catch (err) {
-          showError("Network error or LLM unavailable");
-        } finally {
-          // Add to Hall of Fame (with safety rejection already handled by server)
-          if (answer.className !== "error" && answer.className !== "blocked") {
-            addHallEntry(problem, answer.textContent || "no advice");
-          }
-          setLoading(false);
-          answer.style.display = "block";
-          hallList.style.display = "none";
-        }
-      }
-
-      function showError(msg) {
-        answer.className = "error";
-        answer.textContent = msg;
-      }
-      function showBlocked(msg) {
-        answer.className = "blocked";
-        answer.textContent = msg;
-      }
-
-      form.addEventListener("submit", handleSubmit);
-      updateCounter();
-    })();
-  </script>
 </body>
 </html>

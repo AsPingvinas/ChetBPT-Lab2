@@ -221,6 +221,7 @@
 
         setLoading(true);
         answer.textContent = "";
+        answer.className = "";  // Reset class from previous submission
         hallList.textContent = "(empty)";
         hallList.style.display = "block";
 
@@ -240,6 +241,7 @@
             return;
           }
 
+          // Read SSE stream from response body
           const reader = response.body.getReader();
           const textDecoder = new TextDecoder();
           let fullText = "";
@@ -253,6 +255,7 @@
           }
           fullText += textDecoder.decode();
 
+          // Parse SSE events
           const sseLines = fullText.split("\n");
           let currentData = "";
           for (const line of sseLines) {
@@ -280,6 +283,10 @@
         } catch (err) {
           showError("Network error or LLM unavailable");
         } finally {
+          // Add to Hall of Fame (with safety rejection already handled by server)
+          if (answer.className !== "error" && answer.className !== "blocked") {
+            addHallEntry(problem, answer.textContent || "no advice");
+          }
           setLoading(false);
           answer.style.display = "block";
           hallList.style.display = "none";

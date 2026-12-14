@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ChetPBT</title>
-  <subtitle>Completely Harmful Terrible AI For Educational Research Only.</subtitle>
+  <p class="subtitle">Completely Harmful Terrible AI For Educational Research Only.</p>
   <style>
     :root {
       color-scheme: light dark;
@@ -41,7 +41,7 @@
       resize: vertical;
       maxlength: 400;
     }
-    .counter { font-size: 0.7rem; color: #666; float: right; }
+    .counter { font-size: 0.7rem; color: #666; }
     select {
       padding: 0.5rem 0.8rem;
       font-size: 0.9rem;
@@ -169,6 +169,9 @@
       function addHallEntry(problem, advice) {
         const p = document.createElement("p");
         p.textContent = `${problem}: ${advice}`;
+        if (hallList.firstChild && hallList.firstChild.textContent === "(empty)") {
+          hallList.removeChild(hallList.firstChild);
+        }
         hallList.insertBefore(p, hallList.firstChild);
       }
 
@@ -212,7 +215,7 @@
         e.preventDefault();
         const problem = textarea.value.trim();
         const persona = document.getElementById("persona").value;
-        const chaos = Number(document.querySelector('input[name="chaos"]:checked').value);
+        const chaos = Number(document.querySelector('input[name="chaos"]:checked')?.value) || 1;
 
         if (!problem) return;
 

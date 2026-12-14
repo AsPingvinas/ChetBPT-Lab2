@@ -14,6 +14,7 @@ def _get_hall():
     if "web" not in sys.path:
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from web.app.hall import HallOfFame  # type: ignore
+
     return HallOfFame
 
 
@@ -26,6 +27,7 @@ def _make_hall(max_items: int = 3):  # type: ignore[name-defined]
 # ---------------------------------------------------------------------------
 # Basic add / get
 # ---------------------------------------------------------------------------
+
 
 def test_add_and_get() -> None:
     """Happy-path: add entries and retrieve them."""
@@ -68,6 +70,7 @@ def test_get_recent_zero_returns_all() -> None:
 # Overflow / full Hall
 # ---------------------------------------------------------------------------
 
+
 def test_full_hall_rejects() -> None:
     """Once the Hall is full, add returns False."""
     hall = _make_hall(max_items=3)
@@ -90,6 +93,7 @@ def test_full_hall_still_accepts_after_get_recent() -> None:
 # ---------------------------------------------------------------------------
 # Blocked content rejection
 # ---------------------------------------------------------------------------
+
 
 def test_blocked_advice_rejected() -> None:
     """Entries with advice that triggers the output safety filter are rejected."""
@@ -115,6 +119,7 @@ def test_blocked_problem_rejected() -> None:
 # ---------------------------------------------------------------------------
 # Length capping
 # ---------------------------------------------------------------------------
+
 
 def test_problem_length_capped() -> None:
     """Problem strings longer than MAX_INT are capped."""

@@ -48,12 +48,14 @@ class HallOfFame:
         Returns
         -------
         ``True`` if the entry was added, ``False`` if it was rejected.
-            """
+        """
         from web.app.safety import check_output
+
         if check_output(advice):
             return False
 
         from web.app.safety import check_input as _check_input
+
         result = _check_input(problem)
         if result is not None:
             return False

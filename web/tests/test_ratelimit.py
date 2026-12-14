@@ -16,12 +16,14 @@ def _get_ratelimiter():
     if "web" not in sys.path:
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from web.app.ratelimit import RateLimiter  # type: ignore
+
     return RateLimiter
 
 
 # ---------------------------------------------------------------------------
 # Helper: a deterministic clock
 # ---------------------------------------------------------------------------
+
 
 def _make_limiter(rate_per_min: int = 2, *, start_time: float = 0.0):
     """Create a RateLimiter whose clock snaps to *start_time + integer seconds*."""
@@ -42,6 +44,7 @@ def _make_limiter(rate_per_min: int = 2, *, start_time: float = 0.0):
 # ---------------------------------------------------------------------------
 # Under / over limit (same IP)
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.parametrize("rate", [1, 2, 5, 10])
 def test_under_limit_allowed(rate: int) -> None:
@@ -85,6 +88,7 @@ def test_over_limit_blocked(rate: int) -> None:
 # Window expiry
 # ---------------------------------------------------------------------------
 
+
 def test_window_expiry_allows_again(rate: int = 2) -> None:
     """After the window slides, requests are allowed again."""
     limiter = _make_limiter(rate, start_time=100.0)
@@ -119,6 +123,7 @@ def test_window_expiry_partial(rate: int = 2) -> None:
 # ---------------------------------------------------------------------------
 # Separate IPs
 # ---------------------------------------------------------------------------
+
 
 def test_separate_ips_independent(rate: int = 2) -> None:
     """Requests from different IPs are tracked independently."""
@@ -161,6 +166,7 @@ def test_separate_ips_different_rates(rate_a: int = 2, rate_b: int = 5):  # type
 # Injectable clock — advance time between checks
 # ---------------------------------------------------------------------------
 
+
 def test_injectable_clock_advances_time() -> None:
     """Moving the clock forward reduces the count of old timestamps."""
     limiter = _make_limiter(2, start_time=100.0)
@@ -181,6 +187,7 @@ def test_injectable_clock_advances_time() -> None:
 # ---------------------------------------------------------------------------
 # retry_after
 # ---------------------------------------------------------------------------
+
 
 def test_retry_after_when_blocked() -> None:
     """``check_and_time`` returns a positive ``retry_after`` when blocked."""

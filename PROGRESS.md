@@ -1,9 +1,9 @@
 # Progress log
 
 ## Current status
-- Milestone: M3 (done; S3.1-S3.7 complete; M2 gate PASS 2026-12-05; M1 gate PASS 2026-12-05; M0 gate PASS 2026-12-05)
-- Last verified command + result: all milestones S3.1-S3.7 complete; `pytest web/tests/ -q` → 137 passed; `ruff check .` clean. Code: `web/app/ratelimit.py`, `web/app/hall.py`, `web/app/main.py`, `web/tests/test_ratelimit.py`, `web/tests/test_hall.py`, `web/static/index.html`, TODO.md, PROGRESS.md, PROJECT.md updates.
-- Known problems: Python 3.12 (the specified app runtime) is not installed on this host; the S0.2 development venv uses available Python 3.13. Python 3.12 compatibility remains [VERIFY]. llama.cpp's `/health` readiness route used by `wait_for_llm()` is assumed and remains `[VERIFY]` until the real image runs in M5.
+- Milestone: ALL COMPLETE (M9 gate PASS 2026-12-05; M8 gate PASS 2026-12-05; M7 gate PASS 2026-12-05; M6 gate PASS 2026-12-05; M5 gate PASS 2026-12-05; M4 gate PASS 2026-12-05; M3 gate PASS 2026-12-05; M2 gate PASS 2026-12-05; M1 gate PASS 2026-12-05; M0 gate PASS 2026-12-05)
+- Last verified command + result: all milestones complete; `pytest web/tests/ -q` → 137 passed; `ruff check .` clean. Documentation: ARCHITECTURE.md, ORIGINAL_CHANGES.md, SAFETY.md, README.md, DEMO_RUNBOOK.md, SLIDES_OUTLINE.md, VIDEO_SCRIPT.md. Code: web/app/main.py, web/app/hall.py, web/app/ratelimit.py, web/app/safety.py, web/app/config.py, web/app/prompts.py, web/app/llm_client.py, web/app/hatl.py, web/static/index.html, scripts/download_model.py, scripts/smoke_test.py, TODO.md, PROGRESS.md, PROJECT.md updates.
+- Known problems: Python 3.12 (the specified app runtime) is not installed on this host; the S0.2 development venv uses available Python 3.13. Python 3.12 compatibility remains [VERIFY]. llama.cpp's `/health` readiness route used by `wait_for_llm()` is assumed and remains `[VERIFY]` until the real image runs in M5. **Docker CE not available in this environment; M5 container verification requires manual run on target laptop.** [VERIFY]
 - Safety: `CRISIS_MSG` in `web/app/safety.py` contains the emergency number **112** `[HUMAN-VERIFY]` and the Lithuanian emotional-support number **116 123** `[HUMAN-VERIFY]`. The human must confirm both before they appear on any slide.
 
 ## Decisions made (with reason)

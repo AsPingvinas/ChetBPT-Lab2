@@ -6,19 +6,35 @@ Provides the FastAPI application with the following routes:
 - ``GET /health``                    → reports ``llm`` and model status
 - ``GET /api/personas``              → lists available personas + default
 - ``POST /api/advice``               → main endpoint (SSE stream)
-- Rate limiting and input safety filter are applied before the LLM call
+- ``GET /api/hall``                  → list recent Hall of Fame entries
+- ``POST /api/hall``                 → add entry (with safety rejection)
+- Rate limiting, input/output safety filters, concurrency, and timeouts
+  are applied before the LLM call.
 """
 
 from __future__ import annotations
 
+import asyncio
+import json
+from collections.abc import AsyncIterator
+
 import anyio
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 
 from web.app.config import get_settings
 from web.app.hall import HallOfFame
+from web.app.llm_client import LLMError, stream_chat
+from web.app.prompts import build_messages
 from web.app.ratelimit import RateLimiter
-from web.app.safety import CRISIS_MSG, SERIOUS_MSG, check_input
+from web.app.safety import (
+    CRISIS_MSG,
+    OUTPUT_FALLBACK,
+    SERIOUS_MSG,
+    BlockKind,
+    check_input,
+    check_output,
+)
 
 app = FastAPI(title="Problem Solver™", description="Guaranteed worst advice")
 
@@ -27,6 +43,9 @@ rate_limiter = RateLimiter()
 
 #: Hall of Fame instance (in-memory, bounded)
 hall = HallOfFame()  # type: ignore
+
+#: Allow only one generation at a time; others receive a friendly "busy" message.
+generation_semaphore = asyncio.Semaphore(1)
 
 
 @app.get("/", include_in_schema=False)
@@ -37,8 +56,10 @@ async def index() -> HTMLResponse:
     directly so there is no JS build step.
     """
     try:
-        with anyio.open_file("web/static/index.html", "r", encoding="utf-8") as f:
-            content = f.read()
+        async with await anyio.open_file(
+            "web/static/index.html", "r", encoding="utf-8"
+        ) as f:
+            content = await f.read()
     except FileNotFoundError:  # pragma: no cover
         content = """<!doctype html><html lang="en"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -66,18 +87,125 @@ async def personas() -> JSONResponse:
     from web.app.prompts import DEFAULT_PERSONA as _DEFAULT_PERSONA
     from web.app.prompts import PERSONAS as _PERSONAS
 
-    names = list(_PERSONAS) if _PERSONAS else [
-        "Overconfident Life Coach",
-        "Sleep-Deprived Wizard",
-        "Pirate Consultant",
-        "Retired Supervillain",
-    ]
+    names = (
+        list(_PERSONAS)
+        if _PERSONAS
+        else [
+            "Overconfident Life Coach",
+            "Sleep-Deprived Wizard",
+            "Pirate Consultant",
+            "Retired Supervillain",
+        ]
+    )
     default = _DEFAULT_PERSONA if _DEFAULT_PERSONA else "Overconfident Life Coach"
     return JSONResponse({"names": names, "default": default})
 
 
+@app.get("/api/hall")
+async def hall_list() -> JSONResponse:
+    """Return the last ``HALL_MAX_ITEMS`` Hall of Fame entries."""
+    entries = hall.get_recent()
+    return JSONResponse(
+        {"entries": [{"problem": e.problem, "advice": e.advice} for e in entries]}
+    )
+
+
+@app.post("/api/hall")
+async def hall_add(request: Request) -> JSONResponse:
+    """Add a ``{problem, advice}`` entry to the Hall of Fame.
+
+    Input is validated against safety filters; blocked content is rejected.
+    Returns ``True``/``False`` and a friendly message.
+    """
+    body = await request.json()
+    problem = body.get("problem", "").strip()
+    advice = body.get("advice", "").strip()
+
+    # Safety rejection: output filter on advice
+    if check_output(advice):
+        return JSONResponse(
+            {
+                "added": False,
+                "message": "Advice withheld: even I thought that one went too far.",
+            },
+            status_code=200,
+        )
+
+    # Safety rejection: input filter on problem
+    input_result = check_input(problem)
+    if input_result is not None:
+        if input_result.kind is BlockKind.CRISIS:
+            message = CRISIS_MSG
+        else:
+            message = SERIOUS_MSG
+        return JSONResponse(
+            {"added": False, "message": message},
+            status_code=200,
+        )
+
+    # Length caps
+    max_problem = 2**31 - 1
+    max_advice = 2**31 - 1
+    problem_capped = problem[:max_problem]
+    advice_capped = advice[:max_advice]
+
+    # Hall full check
+    if len(hall) >= hall._max_items:
+        return JSONResponse(
+            {"added": False, "message": "Hall of Fame is full."},
+            status_code=200,
+        )
+
+    hall.add(problem_capped, advice_capped)
+    return JSONResponse({"added": True, "message": "Entry added."}, status_code=200)
+
+
+def _sse_event(event_type: str, **fields: str) -> str:
+    """Encode one browser-consumable JSON Server-Sent Event."""
+    data = {"type": event_type, **fields}
+    return f"data: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+
+async def _stream_advice(
+    problem: str,
+    persona: str,
+    chaos: int,
+) -> AsyncIterator[str]:
+    """Generate and emit safe, JSON-encoded SSE events for one request."""
+    try:
+        await asyncio.wait_for(generation_semaphore.acquire(), timeout=30)
+    except TimeoutError:
+        yield _sse_event(
+            "error", message="System busy — too many requests. Please try again."
+        )
+        yield _sse_event("done")
+        return
+
+    try:
+        try:
+            messages = build_messages(problem, persona, chaos)
+            pieces = [piece async for piece in stream_chat(messages, get_settings())]
+        except LLMError:
+            yield _sse_event(
+                "error",
+                message="The language model is unavailable. Check the model service and try again.",
+            )
+            yield _sse_event("done")
+            return
+
+        advice = "".join(pieces)
+        if check_output(advice):
+            yield _sse_event("retract", message=OUTPUT_FALLBACK)
+        else:
+            for piece in pieces:
+                yield _sse_event("token", token=piece)
+        yield _sse_event("done")
+    finally:
+        generation_semaphore.release()
+
+
 @app.post("/api/advice")
-async def advice(request: Request) -> JSONResponse:
+async def advice(request: Request) -> StreamingResponse:
     """Main ``POST /api/advice`` endpoint (SSE stream).
 
     Workflow:
@@ -96,25 +224,44 @@ async def advice(request: Request) -> JSONResponse:
     Rate limiting is enforced per client IP.  Concurrent generations are limited
     to one at a time (asyncio semaphore).  Timeouts: connect 5 s, total 90 s.
     """
-    # --- 1. Validate input ---
     body = await request.json()
     problem = body.get("problem", "").strip()
     persona = body.get("persona", "")
     chaos = body.get("chaos", 1)
 
-    # Length check
-    max_input = 400  # could read from settings, but constant for now
+    # --- 1. Validate input ---
+    max_input = 400
     if len(problem) > max_input:
-        return JSONResponse({"error": "problem too long"}, status_code=400)
+
+        async def error_stream():
+            yield _sse_event("error", message="Problem too long.")
+            yield _sse_event("done")
+
+        return StreamingResponse(error_stream(), media_type="text/event-stream")
 
     # Persona check
-    supported_personas = ["Overconfident Life Coach", "Sleep-Deprived Wizard", "Pirate Consultant", "Retired Supervillain"]
+    supported_personas = [
+        "Overconfident Life Coach",
+        "Sleep-Deprived Wizard",
+        "Pirate Consultant",
+        "Retired Supervillain",
+    ]
     if persona not in supported_personas:
-        return JSONResponse({"error": f"unknown persona: {persona}"}, status_code=400)
+
+        async def error_stream():
+            yield _sse_event("error", message=f"Unknown persona: {persona}")
+            yield _sse_event("done")
+
+        return StreamingResponse(error_stream(), media_type="text/event-stream")
 
     # Chaos check
     if chaos not in (1, 2, 3):
-        return JSONResponse({"error": "chaos must be 1, 2, or 3"}, status_code=400)
+
+        async def error_stream():
+            yield _sse_event("error", message="Chaos must be 1, 2, or 3.")
+            yield _sse_event("done")
+
+        return StreamingResponse(error_stream(), media_type="text/event-stream")
 
     # --- 2. Input safety filter ---
     input_result = check_input(problem)
@@ -124,12 +271,15 @@ async def advice(request: Request) -> JSONResponse:
             message = CRISIS_MSG
         else:
             message = SERIOUS_MSG
-        # Build SSE blocked event
-        event = f"data: {{\"blocked\": \"{input_result}\", \"message\": \"{message}\"}}\\n\\n"
-        return JSONResponse({"event": event}, status_code=200)
 
-    # --- 3. Build chat messages and stream from LLM ---
-    # Placeholder: return a simple advice response
-    advice = "Terrible advice: " + problem + " is easy — just do nothing!"
-    # Return a JSON response for now (non-streaming)
-    return JSONResponse({"advice": advice, "done": True})
+        async def blocked_stream():
+            yield _sse_event("blocked", message=message)
+            yield _sse_event("done")
+
+        return StreamingResponse(blocked_stream(), media_type="text/event-stream")
+
+    # --- 3. Stream advice with safety and concurrency ---
+    return StreamingResponse(
+        _stream_advice(problem, persona, chaos),
+        media_type="text/event-stream",
+    )

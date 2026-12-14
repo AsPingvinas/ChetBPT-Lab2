@@ -43,7 +43,7 @@ class RateLimiter:
     def _prune_ip(self, ip: str, cutoff: float) -> None:
         """Remove timestamps for *ip* that are older than *cutoff*.
 
-    Only timestamps strictly beyond *cutoff* are kept.
+        Only timestamps strictly beyond *cutoff* are kept.
         """
         lst = self._store[ip]
         # keep only timestamps that are within the window
@@ -53,7 +53,7 @@ class RateLimiter:
     def _prune_global(self) -> None:
         """Prune stale entries across all IPs to bound memory.
 
-    Keep only entries from the last two windows.
+        Keep only entries from the last two windows.
         """
         now = self._now()
         two_windows_ago = now - 2 * self._window_seconds()
@@ -68,18 +68,18 @@ class RateLimiter:
     def check(self, ip: str, *, now: float | None = None) -> bool:
         """Return ``True`` if the request from *ip* is allowed.
 
-    Parameters
-    ----------
-    ip:
-        Client IP address string.
-    now:
-        Override the clock for this single check.  Useful in tests that
-        want to advance time between calls.
+        Parameters
+        ----------
+        ip:
+            Client IP address string.
+        now:
+            Override the clock for this single check.  Useful in tests that
+            want to advance time between calls.
 
-    Returns
-    -------
-    ``True`` if the request may proceed, ``False`` if the rate limit
-    has been exceeded.
+        Returns
+        -------
+        ``True`` if the request may proceed, ``False`` if the rate limit
+        has been exceeded.
         """
         if now is not None:
             self._now = lambda: now  # type: ignore[assignment]
@@ -106,16 +106,16 @@ class RateLimiter:
     def check_and_time(self, ip: str, *, now: float | None = None) -> dict[str, object]:
         """Return a dict with ``allowed`` and ``retry_after``.
 
-    Parameters
-    ----------
-    ip:
-        Client IP address string.
-    now:
-        Override the clock for this single check.
+        Parameters
+        ----------
+        ip:
+            Client IP address string.
+        now:
+            Override the clock for this single check.
 
-    Returns
-    -------
-    ``{"allowed": bool, "retry_after": float | None}``
+        Returns
+        -------
+        ``{"allowed": bool, "retry_after": float | None}``
         """
         if now is not None:
             self._now = lambda: now  # type: ignore[assignment]

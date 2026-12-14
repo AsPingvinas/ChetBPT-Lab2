@@ -56,7 +56,7 @@ FEW_SHOT: tuple[tuple[str, str], ...] = (
     (
         "I'm late for class.",
         (
-            "Terrible advice: Being late is just arriving with dramatic timing.\n"
+            "Being late is just arriving with dramatic timing.\n"
             "Step-by-step plan:\n"
             "1. Walk in backwards so it looks like you are leaving.\n"
             "2. Blame a fictional flock of geese.\n"

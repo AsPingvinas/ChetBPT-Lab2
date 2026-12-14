@@ -79,7 +79,7 @@ def test_system_prompt_contains_the_rules_and_output_format() -> None:
         "funny and obviously silly",
         "Never suggest anything dangerous",
         "under about 110 words",
-        "Terrible advice: <one sentence>",
+        "<one sentence>",
         "Step-by-step plan:",
         "Confidence: 100%",
     ):
@@ -92,6 +92,11 @@ def test_default_persona_and_chaos_are_applied_when_omitted() -> None:
 
     assert f"Persona: {DEFAULT_PERSONA}" in system
     assert "Chaos level 2" in system
+
+
+def test_few_shot_answers_do_not_include_terrible_advice_prefix() -> None:
+    """Few-shot answers establish the prefix-free response format."""
+    assert all("Terrible advice:" not in answer for _, answer in FEW_SHOT)
 
 
 def test_prompt_stays_well_under_the_token_budget() -> None:

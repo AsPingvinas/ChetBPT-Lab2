@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChetPBT</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+      background: var(--bg, #fff);
+      color: var(--fg, #111);
+      transition: background 0.3s, color 0.3s;
+    }
+    body.dark {--bg: #111; --fg: #eee;}
+    body.light {--bg: #fff; --fg: #111;}
+    .container { max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { text-align: center; margin: 0.5rem 0 0.2rem; font-size: 1.5rem; }
+    .controls { display: flex; flex-direction: column; gap: 0.5rem; }
+    .row { display: flex; gap: 0.5rem; align-items: center; }
+    .controls label { font-size: 0.8rem; }
+    textarea {
+      width: 100%;
+      min-height: 80px;
+      max-height: 300px;
+      padding: 0.8rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      border: 1px solid #ccc;
+      border-radius: 12px;
+      resize: vertical;
+      maxlength: 400;
+    }
+    .counter { font-size: 0.7rem; color: #666; float: right; }
+    select {
+      padding: 0.5rem 0.8rem;
+      font-size: 0.9rem;
+      border: 1px solid #ccc;
+      border-radius: 12px;
+      min-width: 200px;
+    }
+    .chaos { display: flex; gap: 0.5rem; }
+    .chaos label { font-size: 0.8rem; }
+    button {
+      padding: 0.8rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+      align-self: center;
+      background: #ffab40;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #ff9800; }
+    button:disabled { background: #ccc; cursor: not-allowed; }
+    #answer {
+      margin-top: 1.5rem;
+      padding: 1.2rem;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      background: #f8f9fa;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      white-space: pre-wrap;
+      min-height: 40px;
+    }
+    .spinner { margin: 2rem auto; border: 3px solid #fff; border-top: 3px solid #ffab40; border-radius: 50%; width: 40px; height: 40px; animation: spin 0.8s linear infinite; display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .busy button { display: none; }
+    .busy .spinner { display: block; }
+    .error { background: #ffeef0; border-color: #f0c0ce; color: #d14; }
+    .footer { margin-top: 1.5rem; text-align: center; font-size: 0.7rem; color: #666; }
+    .footer a { color: #666; text-decoration: underline; }
+    @media (max-width: 480px) {
+      .container { margin: 1rem auto; padding: 0 0.5rem; }
+      h1 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ChetPBT</h1>
+
+    <form id="problem-form">
+      <div class="controls">
+        <textarea id="problem" placeholder="Enter your problem..."></textarea>
+        <div class="counter" id="char-count">0 / 400</div>
+      </div>
+
+      <div class="row">
+        <label for="persona">Persona</label>
+        <select id="persona">
+          <option value="Overconfident Life Coach">Overconfident Life Coach</option>
+          <option value="Sleep-Deprived Wizard">Sleep-Deprived Wizard</option>
+          <option value="Pirate Consultant">Pirate Consultant</option>
+          <option value="Retired Supervillain">Retired Supervillain</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="chaos">Chaos level</label>
+        <div class="chaos">
+          <label><input type="radio" name="chaos" value="1" checked> 1</label>
+          <label><input type="radio" name="chaos" value="2"> 2</label>
+          <label><input type="radio" name="chaos" value="3"> 3</label>
+        </div>
+      </div>
+
+      <button type="submit" id="solve-btn">Solve my problem</button>
+      <div class="spinner" id="spinner" aria-live="polite"></div>
+
+      <div id="answer"></div>
+    </form>
+
+    <div class="footer">
+      Model: SmolLM2-1.7B-Instruct<br>
+      <a href="https://github.com/airis/Lab2" target="_blank">Repository</a>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      "use strict";
+
+      const form = document.getElementById("problem-form");
+      const textarea = document.getElementById("problem");
+      const charCount = document.getElementById("char-count");
+      const solveBtn = document.getElementById("solve-btn");
+      const answer = document.getElementById("answer");
+      const spinner = document.getElementById("spinner");
+      const MAX_CHARS = 400;
+
+      function updateCounter() {
+        const len = textarea.value.length;
+        charCount.textContent = `${len} / ${MAX_CHARS}`;
+        solveBtn.disabled = len === 0;
+      }
+      textarea.addEventListener("input", updateCounter);
+
+      function setLoading(isLoading) {
+        solveBtn.disabled = isLoading;
+        spinner.style.display = isLoading ? "block" : "none";
+      }
+
+      function handleSSEvent(event) {
+        switch (event.type) {
+          case "token": {
+            const token = event.token || "";
+            answer.textContent += token;
+            break;
+          }
+          case "retract": {
+            const msg = event.message || "Advice withheld: even I thought that one went too far. Try another problem!";
+            answer.className = "error";
+            answer.textContent = msg;
+            break;
+          }
+          case "blocked": {
+            showBlocked(event.message);
+            break;
+          }
+          case "error": {
+            showError(event.message || "LLM unavailable");
+            break;
+          }
+          case "done": {
+            answer.textContent = answer.textContent.replace(
+              /^\s*terrible\s+advice\s*:\s*/i,
+              ""
+            );
+            break;
+          }
+        }
+      }
+
+      function showError(msg) {
+        answer.className = "error";
+        answer.textContent = msg;
+      }
+      function showBlocked(msg) {
+        answer.className = "blocked";
+        answer.textContent = msg;
+      }
+
+      async function handleSubmit(e) {
+        e.preventDefault();
+        const problem = textarea.value.trim();
+        const persona = document.getElementById("persona").value;
+        const chaos = Number(document.querySelector('input[name="chaos"]:checked').value);
+
+        if (!problem) return;
+
+        setLoading(true);
+        answer.textContent = "";
+
+        try {
+          const response = await fetch("/api/advice", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ problem, persona, chaos }),
+          });
+
+          if (!response.ok) {
+            const errData = await response.json();
+            showError(errData.detail || "Request failed");
+            setLoading(false);
+            return;
+          }
+
+          const reader = response.body.getReader();
+          const textDecoder = new TextDecoder();
+          let fullText = "";
+          let done = false;
+          while (!done) {
+            const { value, done: d } = await reader.read();
+            done = d;
+            if (value && value.length > 0) {
+              fullText += textDecoder.decode(value, { stream: true });
+            }
+          }
+          fullText += textDecoder.decode();
+
+          const sseLines = fullText.split("\n");
+          let currentData = "";
+          for (const line of sseLines) {
+            if (line.startsWith("data: ")) {
+              currentData = line.substring(6).trim();
+            } else if (line === "" && currentData) {
+              try {
+                const payload = JSON.parse(currentData);
+                handleSSEvent(payload);
+              } catch (e) {
+                // ignore malformed events
+              }
+              currentData = "";
+            }
+          }
+          if (currentData) {
+            try {
+              const payload = JSON.parse(currentData);
+              handleSSEvent(payload);
+            } catch (e) {
+              // ignore malformed events
+            }
+          }
+
+        } catch (err) {
+          showError("Network error or LLM unavailable");
+        } finally {
+          setLoading(false);
+          answer.style.display = "block";
+        }
+      }
+
+      function showError(msg) {
+        answer.className = "error";
+        answer.textContent = msg;
+      }
+      function showBlocked(msg) {
+        answer.className = "blocked";
+        answer.textContent = msg;
+      }
+
+      form.addEventListener("submit", handleSubmit);
+      updateCounter();
+    })();
+  </script>
+</body>
+</html>

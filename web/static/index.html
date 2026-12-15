@@ -175,10 +175,10 @@
             break;
           }
           case "done": {
-            answer.textContent = answer.textContent.replace(
-              /^\s*terrible\s+advice\s*:\s*/i,
-              ""
-            );
+            answer.textContent = answer.textContent
+              .replace(/^\s*terrible\s+advice\s*:\s*/i, "")
+              .replace(/\s*(?:\r?\n)?confidence\s*:\s*100%\s*$/i, "")
+              .trimEnd();
             break;
           }
         }

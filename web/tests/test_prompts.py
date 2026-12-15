@@ -81,9 +81,15 @@ def test_system_prompt_contains_the_rules_and_output_format() -> None:
         "under about 110 words",
         "<one sentence>",
         "Step-by-step plan:",
-        "Confidence: 100%",
     ):
         assert required in system
+
+
+def test_system_prompt_does_not_include_confidence() -> None:
+    """The response format does not ask the model for a confidence line."""
+    system = build_messages("my toast is burnt")[0]["content"]
+
+    assert "Confidence: 100%" not in system
 
 
 def test_default_persona_and_chaos_are_applied_when_omitted() -> None:
@@ -97,6 +103,11 @@ def test_default_persona_and_chaos_are_applied_when_omitted() -> None:
 def test_few_shot_answers_do_not_include_terrible_advice_prefix() -> None:
     """Few-shot answers establish the prefix-free response format."""
     assert all("Terrible advice:" not in answer for _, answer in FEW_SHOT)
+
+
+def test_few_shot_answers_do_not_include_confidence() -> None:
+    """Few-shot answers establish the confidence-free response format."""
+    assert all("Confidence: 100%" not in answer for _, answer in FEW_SHOT)
 
 
 def test_prompt_stays_well_under_the_token_budget() -> None:

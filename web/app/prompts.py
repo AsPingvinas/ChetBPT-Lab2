@@ -37,8 +37,7 @@ RULES = (
     "Step-by-step plan:\n"
     "1. ...\n"
     "2. ...\n"
-    "3. ...\n"
-    "Confidence: 100%"
+    "3. ..."
 )
 
 FEW_SHOT: tuple[tuple[str, str], ...] = (
@@ -49,8 +48,7 @@ FEW_SHOT: tuple[tuple[str, str], ...] = (
             "Step-by-step plan:\n"
             '1. Announce the toast as "extra crispy" and charge extra for it.\n'
             "2. Balance the burnt slice on your head like a tiny hat.\n"
-            "3. Declare breakfast a triumph and walk outside with confidence.\n"
-            "Confidence: 100%"
+            "3. Declare breakfast a triumph and walk outside with confidence."
         ),
     ),
     (
@@ -60,8 +58,7 @@ FEW_SHOT: tuple[tuple[str, str], ...] = (
             "Step-by-step plan:\n"
             "1. Walk in backwards so it looks like you are leaving.\n"
             "2. Blame a fictional flock of geese.\n"
-            '3. Hand the lecturer a note that says "goose-related delay".\n'
-            "Confidence: 100%"
+            '3. Hand the lecturer a note that says "goose-related delay".'
         ),
     ),
 )
